@@ -1,0 +1,1898 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vireon — Smart Agriculture Platform</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ══════════════════════════════════════════════
+   VIREON DESIGN SYSTEM — PHTHALO GREEN PALETTE
+   Primary: #123524 (Phthalo Deep Green)
+   Logo colors: teal #2e9e8c, navy #0e2844
+══════════════════════════════════════════════ */
+:root {
+  /* Phthalo Green Palette */
+  --p-900: #091a10;   /* deepest */
+  --p-800: #0d2318;
+  --p-700: #123524;   /* BRAND PRIMARY - Phthalo Green */
+  --p-600: #1a4a30;
+  --p-500: #1f5c39;
+  --p-400: #2a7a4b;
+  --p-300: #3a9c60;
+  --p-200: #6dbf8a;
+  --p-100: #a8dbb8;
+  --p-50:  #e4f5eb;
+
+  /* Logo teal & navy */
+  --teal:  #2e9e8c;
+  --teal2: #1a7a6a;
+  --navy:  #0e2844;
+  --navy2: #172f52;
+
+  /* Surfaces */
+  --bg:      #070e0a;
+  --surface: #0c1610;
+  --card:    #101d14;
+  --elevated:#152118;
+  --overlay: #1a2a1e;
+
+  /* Borders */
+  --border:  rgba(42,122,75,0.18);
+  --border2: rgba(46,158,140,0.25);
+  --border3: rgba(46,158,140,0.4);
+
+  /* Text */
+  --tx-1: #e8f2ec;
+  --tx-2: #7a9e84;
+  --tx-3: #3d6045;
+  --tx-4: #1e3523;
+
+  /* Semantic */
+  --accent:  #2e9e8c;
+  --accent2: #3bc49e;
+  --warn:    #d4943a;
+  --danger:  #c45555;
+  --info:    #4a8fd4;
+
+  --radius:    14px;
+  --radius-sm: 8px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'IBM Plex Sans Arabic', 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--tx-1);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+[dir="ltr"] { font-family: 'DM Sans', 'IBM Plex Sans Arabic', sans-serif; }
+[dir="rtl"] { font-family: 'IBM Plex Sans Arabic', 'DM Sans', sans-serif; }
+
+/* ─ Scrollbar ─ */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--p-600); border-radius: 4px; }
+
+/* ─ Organic grid background ─ */
+body::before {
+  content: '';
+  position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background:
+    radial-gradient(ellipse 60% 40% at 20% 10%, rgba(18,53,36,0.5) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 30% at 80% 90%, rgba(46,158,140,0.08) 0%, transparent 60%),
+    url("data:image/svg+xml,%3Csvg width='60' height='60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 30 Q15 0 30 30 Q45 60 60 30' stroke='rgba(42,122,75,0.04)' stroke-width='1' fill='none'/%3E%3C/svg%3E");
+  opacity: 0.9;
+}
+
+#root { position: relative; z-index: 1; }
+
+/* ══ TYPOGRAPHY ══ */
+.display { font-family: 'DM Serif Display', serif; }
+
+/* ══ LAYOUT ══ */
+.app-shell { display: flex; flex-direction: column; min-height: 100vh; }
+.body-wrap  { display: flex; flex: 1; }
+.main-area  { flex: 1; padding: 28px 32px; overflow-x: hidden; max-width: 100%; }
+@media(max-width:768px) { .main-area { padding: 16px; } }
+
+/* ══ HEADER ══ */
+.topbar {
+  height: 62px; display: flex; align-items: center; padding: 0 24px;
+  position: sticky; top: 0; z-index: 200;
+  background: rgba(7,14,10,0.94);
+  backdrop-filter: blur(20px) saturate(1.4);
+  border-bottom: 1px solid var(--border);
+  transition: box-shadow 0.3s;
+}
+.topbar.elevated { box-shadow: 0 4px 40px rgba(0,0,0,0.5); }
+
+/* ─ Logo ─ */
+.v-logo { display: flex; align-items: center; gap: 10px; cursor: pointer; user-select: none; }
+.v-logo-mark {
+  width: 38px; height: 38px; flex-shrink: 0;
+  /* Vireon logo SVG inline */
+}
+.v-logo-wordmark {
+  font-family: 'DM Serif Display', serif;
+  font-size: 22px; letter-spacing: 0.5px;
+  background: linear-gradient(135deg, #3bc49e 0%, #2e9e8c 40%, #e8f2ec 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+.v-logo-tag {
+  font-size: 9px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase;
+  color: var(--teal); background: rgba(46,158,140,0.1); border: 1px solid rgba(46,158,140,0.2);
+  padding: 2px 7px; border-radius: 20px;
+}
+
+/* ─ Sidebar ─ */
+.sidebar {
+  width: 220px; flex-shrink: 0;
+  background: var(--surface); border-left: 1px solid var(--border);
+  padding: 20px 12px; position: sticky; top: 62px;
+  height: calc(100vh - 62px); overflow-y: auto;
+}
+[dir="ltr"] .sidebar { border-left: none; border-right: 1px solid var(--border); }
+
+.nav-section { margin-bottom: 6px; }
+.nav-label { font-size: 10px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--tx-3); padding: 8px 10px 4px; }
+.nav-btn {
+  display: flex; align-items: center; gap: 9px;
+  width: 100%; padding: 9px 10px; border-radius: var(--radius-sm);
+  background: transparent; border: none; color: var(--tx-2);
+  font-family: inherit; font-size: 13px; font-weight: 500;
+  cursor: pointer; transition: all 0.18s; text-align: right;
+}
+[dir="ltr"] .nav-btn { text-align: left; }
+.nav-btn:hover { background: var(--elevated); color: var(--tx-1); }
+.nav-btn.active { background: rgba(46,158,140,0.12); color: var(--accent2); border: 1px solid rgba(46,158,140,0.15); }
+.nav-btn .nav-icon { width: 16px; text-align: center; font-size: 13px; flex-shrink: 0; }
+
+/* ══ CARDS ══ */
+.card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius); transition: border-color 0.2s, box-shadow 0.2s;
+}
+.card:hover { border-color: rgba(46,158,140,0.28); }
+.card-glow:hover { box-shadow: 0 4px 32px rgba(18,53,36,0.4), 0 0 0 1px rgba(46,158,140,0.15); }
+.card-accent { border-right: 3px solid var(--accent); }
+[dir="ltr"] .card-accent { border-right: none; border-left: 3px solid var(--accent); }
+
+.glass {
+  background: rgba(16,29,20,0.82); backdrop-filter: blur(16px);
+  border: 1px solid var(--border);
+}
+
+/* ══ BUTTONS ══ */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  padding: 9px 20px; border-radius: var(--radius-sm);
+  font-family: inherit; font-size: 13.5px; font-weight: 600;
+  cursor: pointer; border: none; transition: all 0.2s ease;
+  white-space: nowrap; letter-spacing: 0.2px;
+}
+.btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none !important; }
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--p-600) 0%, var(--p-500) 50%, var(--teal2) 100%);
+  color: #d0ead8; box-shadow: 0 2px 12px rgba(18,53,36,0.5);
+}
+.btn-primary:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 24px rgba(46,158,140,0.3);
+  background: linear-gradient(135deg, var(--p-500) 0%, var(--teal2) 60%, var(--teal) 100%);
+}
+
+.btn-outline {
+  background: transparent; color: var(--tx-2);
+  border: 1px solid var(--border); 
+}
+.btn-outline:hover:not(:disabled) { background: var(--elevated); color: var(--tx-1); border-color: var(--border2); }
+
+.btn-teal {
+  background: rgba(46,158,140,0.12); color: var(--accent2);
+  border: 1px solid rgba(46,158,140,0.2);
+}
+.btn-teal:hover:not(:disabled) { background: rgba(46,158,140,0.2); }
+
+.btn-danger {
+  background: rgba(196,85,85,0.1); color: #e08080;
+  border: 1px solid rgba(196,85,85,0.2);
+}
+.btn-danger:hover:not(:disabled) { background: rgba(196,85,85,0.18); }
+
+.icon-btn {
+  width: 34px; height: 34px; display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 8px; background: var(--elevated); border: 1px solid var(--border);
+  color: var(--tx-2); cursor: pointer; transition: all 0.18s; flex-shrink: 0;
+}
+.icon-btn:hover { border-color: var(--border2); color: var(--accent2); }
+
+/* ══ FORMS ══ */
+.field { margin-bottom: 14px; }
+.field label {
+  display: block; margin-bottom: 6px;
+  font-size: 12px; font-weight: 600; letter-spacing: 0.3px;
+  color: var(--tx-2); text-transform: uppercase;
+}
+.input, .fselect, textarea {
+  width: 100%; background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 10px 13px;
+  color: var(--tx-1); font-family: inherit; font-size: 14px;
+  outline: none; transition: border-color 0.2s, box-shadow 0.2s;
+}
+.input:focus, .fselect:focus, textarea:focus {
+  border-color: var(--accent); box-shadow: 0 0 0 3px rgba(46,158,140,0.12);
+}
+textarea { resize: vertical; min-height: 80px; }
+.fselect {
+  cursor: pointer; appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%237a9e84' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: left 12px center;
+  padding-left: 34px;
+}
+[dir="ltr"] .fselect { background-position: right 12px center; padding-left: 13px; padding-right: 34px; }
+.fselect option { background: #101d14; }
+.input-wrap { position: relative; }
+.iicon { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--tx-3); font-size: 12px; pointer-events: none; }
+[dir="ltr"] .iicon { right: auto; left: 12px; }
+.input-wrap .input { padding-right: 36px; }
+[dir="ltr"] .input-wrap .input { padding-right: 13px; padding-left: 36px; }
+
+/* ══ BADGES ══ */
+.badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 3px 9px; border-radius: 20px; font-size: 11px; font-weight: 700; letter-spacing: 0.3px;
+}
+.badge-green { background: rgba(42,122,75,0.15); color: #6dbf8a; border: 1px solid rgba(42,122,75,0.25); }
+.badge-teal  { background: rgba(46,158,140,0.12); color: var(--accent2); border: 1px solid rgba(46,158,140,0.22); }
+.badge-warn  { background: rgba(212,148,58,0.12); color: #e8b46a; border: 1px solid rgba(212,148,58,0.22); }
+.badge-red   { background: rgba(196,85,85,0.1); color: #e08080; border: 1px solid rgba(196,85,85,0.2); }
+.badge-navy  { background: rgba(14,40,68,0.4); color: #7a9ec0; border: 1px solid rgba(14,40,68,0.6); }
+.badge-gold  { background: rgba(180,130,30,0.12); color: #c8a84a; border: 1px solid rgba(180,130,30,0.2); }
+
+/* ══ ALERTS ══ */
+.alert {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 11px 14px; border-radius: var(--radius-sm); font-size: 13px; margin-bottom: 12px;
+}
+.alert-ok   { background: rgba(42,122,75,0.08); border: 1px solid rgba(42,122,75,0.2); color: #6dbf8a; }
+.alert-info { background: rgba(74,143,212,0.08); border: 1px solid rgba(74,143,212,0.2); color: #7ab4e0; }
+.alert-warn { background: rgba(212,148,58,0.08); border: 1px solid rgba(212,148,58,0.2); color: #e8b46a; }
+.alert-bad  { background: rgba(196,85,85,0.08); border: 1px solid rgba(196,85,85,0.2); color: #e08080; }
+
+/* ══ ANIMATIONS ══ */
+@keyframes fadeUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+@keyframes scaleIn { from { opacity:0; transform:scale(0.96); } to { opacity:1; transform:scale(1); } }
+@keyframes spin { to { transform:rotate(360deg); } }
+@keyframes shimmer { 0%,100%{opacity:0.5} 50%{opacity:1} }
+@keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-5px)} }
+@keyframes pulse { 0%,100%{transform:scale(1);opacity:1} 50%{transform:scale(1.35);opacity:0.7} }
+
+.page-enter { animation: fadeUp 0.35s cubic-bezier(0.22,1,0.36,1) both; }
+.stagger > * { animation: fadeUp 0.4s cubic-bezier(0.22,1,0.36,1) both; }
+.stagger > *:nth-child(1) { animation-delay:.04s }
+.stagger > *:nth-child(2) { animation-delay:.08s }
+.stagger > *:nth-child(3) { animation-delay:.12s }
+.stagger > *:nth-child(4) { animation-delay:.16s }
+.stagger > *:nth-child(5) { animation-delay:.2s }
+.stagger > *:nth-child(6) { animation-delay:.24s }
+.stagger > *:nth-child(7) { animation-delay:.28s }
+.stagger > *:nth-child(8) { animation-delay:.32s }
+.stagger > *:nth-child(9) { animation-delay:.36s }
+.spin { animation: spin 0.8s linear infinite; }
+.float { animation: float 4s ease-in-out infinite; }
+.pulse-dot { width:8px; height:8px; border-radius:50%; background:var(--accent2); animation:pulse 1.8s ease-in-out infinite; display:inline-block; }
+
+/* ══ STATS ══ */
+.stat-tile {
+  background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 20px; text-align: center; transition: border-color 0.2s;
+}
+.stat-tile:hover { border-color: var(--border2); }
+.stat-num { font-family: 'DM Serif Display', serif; font-size: 30px; color: var(--accent2); line-height: 1; }
+.stat-lbl { font-size: 11px; color: var(--tx-3); margin-top: 5px; text-transform: uppercase; letter-spacing: 0.8px; font-weight: 600; }
+
+/* ══ PROGRESS ══ */
+.prog { height: 6px; background: var(--elevated); border-radius: 3px; overflow: hidden; }
+.prog-bar { height: 100%; background: linear-gradient(90deg, var(--p-500), var(--teal)); border-radius: 3px; transition: width 0.7s ease; }
+.prog-bar.warn { background: linear-gradient(90deg, var(--warn), #f0b060); }
+.prog-bar.danger { background: linear-gradient(90deg, var(--danger), #e07070); }
+
+/* ══ SCORE RING ══ */
+.ring-wrap { width: 72px; height: 72px; border-radius: 50%; display: flex; align-items: center; justify-content: center; position: relative; flex-shrink: 0; }
+.ring-wrap::before { content:''; position:absolute; inset:0; border-radius:50%; background: conic-gradient(var(--accent2) var(--pct, 0%), var(--elevated) 0%); }
+.ring-wrap::after { content:''; position:absolute; inset:8px; border-radius:50%; background:var(--card); }
+.ring-val { position:relative; z-index:1; font-size:14px; font-weight:700; color:var(--accent2); }
+
+/* ══ MODAL ══ */
+.modal-bg {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.8); backdrop-filter: blur(8px);
+  display: flex; align-items: center; justify-content: center; z-index: 500;
+  animation: scaleIn 0.2s ease;
+}
+.modal {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius-xl); padding: 28px; width: 92%; max-width: 540px;
+  max-height: 92vh; overflow-y: auto;
+  animation: fadeUp 0.28s cubic-bezier(0.22,1,0.36,1);
+  box-shadow: 0 24px 80px rgba(0,0,0,0.6);
+}
+.modal-wide { max-width: 720px; }
+.modal-title { display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; }
+.modal-h { font-family: 'DM Serif Display', serif; font-size: 20px; display: flex; align-items: center; gap: 10px; }
+
+/* ══ TABS ══ */
+.tabs { display: flex; border-bottom: 1px solid var(--border); margin-bottom: 20px; }
+.tab {
+  flex: 1; padding: 11px; background: transparent; border: none; font-family: inherit;
+  color: var(--tx-3); font-size: 13px; font-weight: 600; cursor: pointer;
+  position: relative; transition: color 0.18s;
+}
+.tab.on { color: var(--accent2); }
+.tab.on::after { content:''; position:absolute; bottom:-1px; left:0; right:0; height:2px; background:var(--accent2); border-radius:1px 1px 0 0; }
+
+/* ══ TABLE ══ */
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 11px 14px; text-align: right; border-bottom: 1px solid var(--border); font-size: 13px; }
+[dir="ltr"] th, [dir="ltr"] td { text-align: left; }
+th { color: var(--tx-3); font-size: 11px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; background: var(--elevated); }
+tr:hover td { background: rgba(255,255,255,0.015); }
+
+/* ══ DROPDOWN ══ */
+.drop-panel {
+  position: absolute; top: calc(100% + 8px);
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius); box-shadow: 0 16px 48px rgba(0,0,0,0.5); z-index: 300;
+  min-width: 210px; animation: fadeUp 0.18s ease; overflow: hidden;
+}
+[dir="rtl"] .drop-panel { left: 0; }
+[dir="ltr"] .drop-panel { right: 0; }
+.drop-item {
+  display: flex; align-items: center; gap: 9px; padding: 10px 14px;
+  font-size: 13px; color: var(--tx-2); cursor: pointer; transition: all 0.15s;
+}
+.drop-item:hover { background: var(--elevated); color: var(--tx-1); }
+
+/* ══ SECTION HEADER ══ */
+.sec-row { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 20px; flex-wrap: wrap; gap: 10px; }
+.sec-h { font-family: 'DM Serif Display', serif; font-size: 20px; display: flex; align-items: center; gap: 8px; }
+.sec-sub { font-size: 13px; color: var(--tx-3); margin-top: 3px; }
+.divider { height: 1px; background: var(--border); margin: 16px 0; }
+
+/* ══ FORECAST STRIP ══ */
+.forecast-strip { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; }
+.forecast-strip::-webkit-scrollbar { height: 3px; }
+.wx-tile { background: var(--elevated); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px 10px; text-align: center; min-width: 90px; flex-shrink: 0; }
+
+/* ══ METRIC ROW ══ */
+.mrow { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--border); }
+.mrow:last-child { border-bottom: none; }
+.mlbl { font-size: 13px; color: var(--tx-2); }
+.mval { font-size: 14px; font-weight: 600; }
+
+/* ══ EMPTY STATE ══ */
+.empty { text-align: center; padding: 56px 24px; }
+.empty-ico { font-size: 44px; opacity: 0.2; margin-bottom: 14px; }
+.empty h3 { font-size: 16px; font-weight: 600; color: var(--tx-2); margin-bottom: 6px; }
+.empty p { font-size: 13px; color: var(--tx-3); }
+
+/* ══ FEATURE CARD ══ */
+.feat-card {
+  background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 20px; cursor: pointer; transition: all 0.22s;
+}
+.feat-card:hover { border-color: var(--border2); transform: translateY(-2px); box-shadow: 0 8px 32px rgba(0,0,0,0.3); }
+.feat-icon { width: 42px; height: 42px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 17px; margin-bottom: 11px; }
+
+/* ══ LANG TOGGLE ══ */
+.lang-pill {
+  display: flex; align-items: center; background: var(--elevated);
+  border: 1px solid var(--border); border-radius: 20px; overflow: hidden;
+  cursor: pointer;
+}
+.lang-opt {
+  padding: 5px 12px; font-size: 12px; font-weight: 700; letter-spacing: 0.5px;
+  color: var(--tx-3); transition: all 0.18s; cursor: pointer;
+}
+.lang-opt.active { background: var(--p-600); color: var(--p-100); }
+
+/* ══ HERO ══ */
+.hero-section {
+  min-height: calc(100vh - 62px);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; padding: 60px 24px 40px;
+  background: radial-gradient(ellipse 80% 50% at 50% 0%, rgba(18,53,36,0.7) 0%, transparent 70%);
+}
+.hero-eyebrow { display: flex; align-items: center; gap: 8px; margin-bottom: 18px; justify-content: center; }
+.hero-title { font-family: 'DM Serif Display', serif; font-size: clamp(36px,6vw,68px); line-height: 1.1; margin-bottom: 18px; max-width: 760px; }
+.hero-sub { font-size: 16px; color: var(--tx-2); max-width: 540px; line-height: 1.75; margin-bottom: 36px; }
+.hero-cta { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-bottom: 64px; }
+
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; }
+.grid-auto { display: grid; grid-template-columns: repeat(auto-fill,minmax(260px,1fr)); gap: 14px; }
+.grid-stats { display: grid; grid-template-columns: repeat(auto-fit,minmax(130px,1fr)); gap: 12px; }
+@media(max-width:640px){ .grid-2,.grid-3 { grid-template-columns: 1fr; } .hide-sm { display:none!important; } }
+
+/* ══ TOAST ══ */
+.toast {
+  position: fixed; bottom: 24px; right: 24px; z-index: 9999;
+  background: var(--card); border: 1px solid var(--border2);
+  border-radius: 12px; padding: 12px 18px; font-size: 14px; font-weight: 500;
+  display: flex; align-items: center; gap: 10px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.4); animation: fadeUp 0.3s ease;
+}
+[dir="ltr"] .toast { right: auto; left: 24px; }
+
+/* ══ MOBILE BOTTOM NAV ══ */
+.mob-nav {
+  display: none;
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 300;
+  background: rgba(12,22,16,0.97); backdrop-filter: blur(20px);
+  border-top: 1px solid var(--border);
+  padding: 6px 0 6px;
+}
+@media(max-width:640px){ 
+  .mob-nav { display: flex; justify-content: space-around; }
+  .main-area { padding-bottom: 80px; }
+  .toast { bottom: 76px !important; }
+}
+.mob-btn {
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  flex: 1; padding: 6px 2px; background: none; border: none;
+  color: var(--tx-3); font-family: inherit; font-size: 9px; font-weight: 600;
+  cursor: pointer; transition: color 0.18s; letter-spacing: 0.3px; text-transform: uppercase;
+}
+.mob-btn i { font-size: 16px; display: block; margin-bottom: 2px; }
+.mob-btn.active { color: var(--accent2); }
+
+/* ══ DRAWER ══ */
+.drawer-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 400; }
+.drawer {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 401;
+  background: var(--card); border-top: 1px solid var(--border);
+  border-radius: 20px 20px 0 0; padding: 16px;
+}
+.drawer-handle { width:40px; height:4px; background:var(--border); border-radius:2px; margin:0 auto 16px; }
+.drawer-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 14px; }
+.drawer-item {
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  background: var(--elevated); border: 1px solid var(--border); border-radius: 12px;
+  padding: 14px 8px; cursor: pointer; transition: all 0.18s; text-align: center;
+  color: var(--tx-2); font-size: 11px; font-weight: 600;
+}
+.drawer-item i { font-size: 20px; display: block; }
+.drawer-item.active, .drawer-item:hover { border-color: rgba(46,158,140,0.3); background: rgba(46,158,140,0.08); color: var(--accent2); }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState, useEffect, useRef, useCallback, useMemo } = React;
+
+/* ══════════════════════════════════════════════
+   TRANSLATIONS (AR / EN)
+══════════════════════════════════════════════ */
+const T = {
+  ar: {
+    dir: 'rtl', lang: 'ar',
+    brand: 'VIREON',
+    tagline: 'الزراعة الذكية',
+    hero_title: 'قرارات زراعية\nمبنية على البيانات',
+    hero_sub: 'فيريون تمكّن المزارع المصري من اتخاذ قرارات دقيقة — من اختيار المحصول حتى توقع سعر البيع — باستخدام الذكاء الاصطناعي وتحليل الطقس.',
+    start_now: 'ابدأ الآن مجاناً',
+    learn_more: 'تعرف على الميزات',
+    login: 'دخول',
+    register: 'حساب جديد',
+    logout: 'تسجيل خروج',
+    dashboard: 'لوحة التحكم',
+    scenarios: 'سيناريوهاتي',
+    crop_rec: 'اقتراح المحاصيل',
+    risk: 'نمذجة المخاطر',
+    alerts: 'الإنذار المبكر',
+    decision: 'دعم القرار',
+    yield: 'الإنتاجية والربح',
+    irrigation: 'الري الذكي',
+    price: 'توقع الأسعار',
+    soil: 'صحة التربة',
+    groundwater: 'المياه الجوفية',
+    new_scenario: 'سيناريو جديد',
+    analyze: 'تحليل',
+    get_recs: 'احصل على التوصيات',
+    calc: 'احسب',
+    evaluate: 'قيّم',
+    update: 'تحديث',
+    save: 'حفظ',
+    cancel: 'إلغاء',
+    delete: 'حذف',
+    close: 'إغلاق',
+    edit: 'تعديل',
+    view: 'عرض',
+    governorate: 'المحافظة',
+    soil_type: 'نوع التربة',
+    area: 'المساحة (فدان)',
+    crop: 'المحصول',
+    irr_method: 'نظام الري',
+    risk_low: 'منخفض',
+    risk_med: 'متوسط',
+    risk_high: 'عالي',
+    profit: 'الربح المتوقع',
+    cost: 'التكلفة',
+    revenue: 'الإيرادات',
+    welcome: 'مرحباً',
+    phone: 'رقم الهاتف',
+    password: 'كلمة المرور',
+    confirm_pass: 'تأكيد كلمة المرور',
+    full_name: 'الاسم الكامل',
+    farm_size: 'مساحة المزرعة',
+    harmony_score: 'نسبة التوافق',
+    safety_score: 'درجة الأمان',
+    match_score: 'درجة التطابق',
+    loading: 'جاري...',
+    no_scenarios: 'لا توجد سيناريوهات',
+    no_scen_sub: 'أنشئ أول سيناريو زراعي لك وابدأ التخطيط',
+    total_scenarios: 'إجمالي السيناريوهات',
+    total_invest: 'إجمالي الاستثمار',
+    exp_profit: 'ربح متوقع',
+    high_risk: 'سيناريوهات خطرة',
+    features: 'الميزات والأدوات',
+    recent_scen: 'أحدث السيناريوهات',
+    view_all: 'عرض الكل',
+    season_now: 'الموسم الحالي',
+    irr_days: 'أيام الري هذا الأسبوع',
+    total_water: 'إجمالي الماء',
+    eff_sys: 'كفاءة النظام',
+    no_irr: 'لا يلزم',
+    irr_req: 'ري',
+    price_pred: 'السعر المتوقع للكيلو',
+    price_range: 'نطاق السعر',
+    market_compare: 'مقارنة الأسواق',
+    best_market: 'أفضل سوق',
+    soil_quality: 'جودة التربة',
+    soil_fert_recs: 'توصيات التسميد',
+    gw_prob: 'احتمالية وجود مياه',
+    gw_depth: 'عمق الحفر المتوقع',
+    gw_cost: 'التكلفة التقديرية',
+    gw_disclaimer: 'هذا التحليل استرشادي — يجب إجراء مسح جيوفيزيائي متخصص قبل البدء في الحفر.',
+    scen_name: 'اسم السيناريو',
+    start_date: 'تاريخ البدء',
+    notes: 'ملاحظات',
+    notes_ph: 'أي تفاصيل إضافية...',
+    crop_info: 'معلومات المحصول',
+    top_crop: 'الاقتراح الأمثل الآن',
+    actions_now: 'إجراءات مقترحة الآن',
+    risk_ind: 'مؤشرات الخطر',
+    recs: 'التوصيات',
+    week_forecast: 'توقعات 7 أيام',
+    loss_sim: 'محاكاة سيناريوهات الخسارة',
+    scenario: 'السيناريو',
+    cause: 'السبب',
+    net_result: 'صافي النتيجة',
+    loss: 'خسارة',
+    profit_badge: 'ربح',
+    elevation: 'الارتفاع (م)',
+    optional: 'اختياري',
+    harvest_month: 'شهر الحصاد',
+    ph: 'pH التربة',
+    organic: 'المادة العضوية (%)',
+    nitrogen: 'النيتروجين (ppm)',
+    phosphorus: 'الفوسفور (ppm)',
+    potassium: 'البوتاسيوم (ppm)',
+    salinity: 'الملوحة (dS/m)',
+    analyze_soil: 'حلل التربة',
+    days: 'يوم',
+    water_needs: 'احتياج مياه',
+    priority_high: 'أولوية عالية',
+    priority_med: 'متوسط',
+    trend: 'الاتجاه',
+    confidence: 'الثقة',
+    records: 'سجلات',
+    footer_copy: '© 2026 Vireon — منصة الزراعة الذكية',
+    footer_sub: 'قرارات أفضل لمستقبل زراعي مستدام',
+  },
+  en: {
+    dir: 'ltr', lang: 'en',
+    brand: 'VIREON',
+    tagline: 'Smart Agriculture',
+    hero_title: 'Data-Driven\nFarming Decisions',
+    hero_sub: 'Vireon empowers Egyptian farmers to make precise agricultural decisions — from crop selection to harvest price prediction — using AI and weather analysis.',
+    start_now: 'Start Free',
+    learn_more: 'Explore Features',
+    login: 'Sign In',
+    register: 'Create Account',
+    logout: 'Sign Out',
+    dashboard: 'Dashboard',
+    scenarios: 'My Scenarios',
+    crop_rec: 'Crop Recommendations',
+    risk: 'Risk Modeling',
+    alerts: 'Early Warnings',
+    decision: 'Decision Support',
+    yield: 'Yield & Profit',
+    irrigation: 'Smart Irrigation',
+    price: 'Price Forecast',
+    soil: 'Soil Health',
+    groundwater: 'Groundwater',
+    new_scenario: 'New Scenario',
+    analyze: 'Analyze',
+    get_recs: 'Get Recommendations',
+    calc: 'Calculate',
+    evaluate: 'Evaluate',
+    update: 'Refresh',
+    save: 'Save',
+    cancel: 'Cancel',
+    delete: 'Delete',
+    close: 'Close',
+    edit: 'Edit',
+    view: 'View',
+    governorate: 'Governorate',
+    soil_type: 'Soil Type',
+    area: 'Area (feddans)',
+    crop: 'Crop',
+    irr_method: 'Irrigation Method',
+    risk_low: 'Low',
+    risk_med: 'Medium',
+    risk_high: 'High',
+    profit: 'Expected Profit',
+    cost: 'Cost',
+    revenue: 'Revenue',
+    welcome: 'Welcome',
+    phone: 'Phone Number',
+    password: 'Password',
+    confirm_pass: 'Confirm Password',
+    full_name: 'Full Name',
+    farm_size: 'Farm Size',
+    harmony_score: 'Compatibility Score',
+    safety_score: 'Safety Score',
+    match_score: 'Match Score',
+    loading: 'Loading...',
+    no_scenarios: 'No scenarios yet',
+    no_scen_sub: 'Create your first agricultural scenario to start planning',
+    total_scenarios: 'Total Scenarios',
+    total_invest: 'Total Investment',
+    exp_profit: 'Expected Profit',
+    high_risk: 'High-Risk Scenarios',
+    features: 'Features & Tools',
+    recent_scen: 'Recent Scenarios',
+    view_all: 'View All',
+    season_now: 'Current Season',
+    irr_days: 'Irrigation Days This Week',
+    total_water: 'Total Water Needed',
+    eff_sys: 'System Efficiency',
+    no_irr: 'Not needed',
+    irr_req: 'Irrigate',
+    price_pred: 'Predicted Price / Kg',
+    price_range: 'Price Range',
+    market_compare: 'Market Comparison',
+    best_market: 'Best Market',
+    soil_quality: 'Soil Quality',
+    soil_fert_recs: 'Fertilizer Recommendations',
+    gw_prob: 'Groundwater Probability',
+    gw_depth: 'Estimated Drill Depth',
+    gw_cost: 'Estimated Cost',
+    gw_disclaimer: 'This analysis is indicative only — a professional geophysical survey is required before drilling.',
+    scen_name: 'Scenario Name',
+    start_date: 'Start Date',
+    notes: 'Notes',
+    notes_ph: 'Any additional details...',
+    crop_info: 'Crop Info',
+    top_crop: 'Best Crop Right Now',
+    actions_now: 'Suggested Actions',
+    risk_ind: 'Risk Indicators',
+    recs: 'Recommendations',
+    week_forecast: '7-Day Forecast',
+    loss_sim: 'Loss Scenario Simulation',
+    scenario: 'Scenario',
+    cause: 'Cause',
+    net_result: 'Net Result',
+    loss: 'Loss',
+    profit_badge: 'Profit',
+    elevation: 'Elevation (m)',
+    optional: 'optional',
+    harvest_month: 'Harvest Month',
+    ph: 'Soil pH',
+    organic: 'Organic Matter (%)',
+    nitrogen: 'Nitrogen (ppm)',
+    phosphorus: 'Phosphorus (ppm)',
+    potassium: 'Potassium (ppm)',
+    salinity: 'Salinity (dS/m)',
+    analyze_soil: 'Analyze Soil',
+    days: 'days',
+    water_needs: 'Water needs',
+    priority_high: 'High Priority',
+    priority_med: 'Medium',
+    trend: 'Trend',
+    confidence: 'Confidence',
+    records: 'records',
+    footer_copy: '© 2026 Vireon — Smart Agriculture Platform',
+    footer_sub: 'Better decisions for a sustainable agricultural future',
+  }
+};
+
+/* ══════════════════════════════════════════════
+   DATABASE / AUTH
+══════════════════════════════════════════════ */
+const DB = {
+  get: (k,d=null) => { try{ const v=localStorage.getItem(k); return v!==null?JSON.parse(v):d }catch{ return d } },
+  set: (k,v) => { try{ localStorage.setItem(k,JSON.stringify(v)) }catch{} }
+};
+const Auth = {
+  reg(data){ const u=[...DB.get('vir_u',[])]; if(u.find(x=>x.phone===data.phone))return{ok:false,msg:'Phone already registered'}; const n={id:Date.now()+'',createdAt:new Date().toISOString(),...data}; DB.set('vir_u',[...u,n]); DB.set('vir_c',n); return{ok:true,user:n}; },
+  login(p,pw){ const u=DB.get('vir_u',[]).find(x=>x.phone===p&&x.password===pw); if(!u)return{ok:false,msg:'Incorrect phone or password'}; DB.set('vir_c',u); return{ok:true,user:u}; },
+  logout(){ localStorage.removeItem('vir_c'); },
+  current(){ return DB.get('vir_c',null); }
+};
+const ScenDB = {
+  all(uid){ return DB.get('vir_s',[]).filter(s=>s.uid===uid); },
+  save(s){ const all=DB.get('vir_s',[]); if(s.id){DB.set('vir_s',all.map(x=>x.id===s.id?s:x));return s;} const ns={...s,id:Date.now()+'',createdAt:new Date().toISOString()}; DB.set('vir_s',[...all,ns]); return ns; },
+  del(id){ DB.set('vir_s',DB.get('vir_s',[]).filter(s=>s.id!==id)); }
+};
+
+/* ══════════════════════════════════════════════
+   CROPS & DATA
+══════════════════════════════════════════════ */
+const CROPS = {
+  wheat:     { ar:'قمح',     en:'Wheat',      emoji:'🌾', season:{ar:'شتاء',en:'Winter'}, days:150, water:{ar:'متوسطة',en:'Moderate'}, profit:8000, cost:5100, risk:'low',  optT:[10,24], optH:[40,70], months:[11,12,1] },
+  maize:     { ar:'ذرة',     en:'Maize',      emoji:'🌽', season:{ar:'صيف',en:'Summer'},  days:120, water:{ar:'مرتفعة',en:'High'},     profit:10000,cost:6000, risk:'med',  optT:[20,30], optH:[50,80], months:[3,4,5,6] },
+  rice:      { ar:'أرز',     en:'Rice',       emoji:'🍚', season:{ar:'صيف',en:'Summer'},  days:150, water:{ar:'غزيرة',en:'Very High'}, profit:12000,cost:9000, risk:'high', optT:[20,35], optH:[70,90], months:[4,5] },
+  cotton:    { ar:'قطن',     en:'Cotton',     emoji:'🪷', season:{ar:'صيف',en:'Summer'},  days:180, water:{ar:'مرتفعة',en:'High'},     profit:15000,cost:11000,risk:'high', optT:[20,30], optH:[50,70], months:[3,4] },
+  tomato:    { ar:'طماطم',   en:'Tomato',     emoji:'🍅', season:{ar:'ربيع',en:'Spring'}, days:90,  water:{ar:'منتظمة',en:'Regular'},  profit:18000,cost:12000,risk:'med',  optT:[18,30], optH:[60,80], months:[2,3,8,9] },
+  potato:    { ar:'بطاطس',   en:'Potato',     emoji:'🥔', season:{ar:'شتاء',en:'Winter'}, days:100, water:{ar:'منتظمة',en:'Regular'},  profit:14000,cost:9000, risk:'med',  optT:[10,22], optH:[60,80], months:[10,11,1] },
+  onion:     { ar:'بصل',     en:'Onion',      emoji:'🧅', season:{ar:'شتاء',en:'Winter'}, days:140, water:{ar:'متوسطة',en:'Moderate'}, profit:11000,cost:7000, risk:'low',  optT:[13,28], optH:[50,70], months:[10,11,12] },
+  fava:      { ar:'فول',     en:'Fava Bean',  emoji:'🫘', season:{ar:'شتاء',en:'Winter'}, days:130, water:{ar:'منخفضة',en:'Low'},      profit:6000, cost:3500, risk:'low',  optT:[15,25], optH:[50,70], months:[10,11] },
+  vegetables:{ ar:'خضروات',  en:'Vegetables', emoji:'🥦', season:{ar:'متنوع',en:'Mixed'}, days:75,  water:{ar:'مرتفعة',en:'High'},     profit:20000,cost:13000,risk:'med',  optT:[10,30], optH:[60,80], months:[1,2,3,9,10,11] },
+};
+const cropKey = (k,lang) => CROPS[k] ? (lang==='en'?CROPS[k].en:CROPS[k].ar) : k;
+const cropList = (lang) => Object.entries(CROPS).map(([k,v])=>({ value:k, label:`${v.emoji} ${lang==='en'?v.en:v.ar}` }));
+
+const GOVS = [
+  {ar:'القاهرة',en:'Cairo',lat:30.04,lng:31.24},{ar:'الجيزة',en:'Giza',lat:30.01,lng:31.21},
+  {ar:'الإسكندرية',en:'Alexandria',lat:31.20,lng:29.92},{ar:'الدقهلية',en:'Dakahlia',lat:31.17,lng:31.49},
+  {ar:'البحيرة',en:'Beheira',lat:30.85,lng:30.34},{ar:'الشرقية',en:'Sharqia',lat:30.72,lng:31.70},
+  {ar:'الغربية',en:'Gharbia',lat:30.88,lng:31.03},{ar:'المنوفية',en:'Menofia',lat:30.60,lng:30.99},
+  {ar:'كفر الشيخ',en:'Kafr El-Sheikh',lat:31.11,lng:30.94},{ar:'الفيوم',en:'Fayoum',lat:29.31,lng:30.84},
+  {ar:'بني سويف',en:'Beni Suef',lat:29.07,lng:31.10},{ar:'المنيا',en:'Minya',lat:28.09,lng:30.76},
+  {ar:'أسيوط',en:'Assiut',lat:27.18,lng:31.19},{ar:'سوهاج',en:'Sohag',lat:26.56,lng:31.70},
+  {ar:'قنا',en:'Qena',lat:26.16,lng:32.72},{ar:'الأقصر',en:'Luxor',lat:25.69,lng:32.64},
+  {ar:'أسوان',en:'Aswan',lat:24.09,lng:32.90},{ar:'الوادي الجديد',en:'New Valley',lat:25.44,lng:29.06},
+  {ar:'مطروح',en:'Matrouh',lat:31.35,lng:27.23},{ar:'الإسماعيلية',en:'Ismailia',lat:30.60,lng:32.27},
+];
+const govList = (lang) => GOVS.map(g=>({ value: lang==='en'?g.en:g.ar, label: lang==='en'?g.en:g.ar }));
+const SOILS = { ar:['طينية','رملية','طمية','سلتية','جيرية'], en:['Clay','Sandy','Loamy','Silty','Chalky'] };
+const IRR   = { ar:['تنقيط','رشاش','غمر','أخاديد'],         en:['Drip','Sprinkler','Flood','Furrow'] };
+const MONTHS = { ar:['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'],
+                 en:['January','February','March','April','May','June','July','August','September','October','November','December'] };
+const IRR_EFF = {0:0.92,1:0.80,2:0.55,3:0.65};
+const SOIL_F  = {0:0.9,1:0.75,2:1.05,3:1.0,4:0.8};
+
+/* ══ Simulation Engines ══ */
+const Wx = {
+  cur(gov){ const t=22+Math.random()*16; const c=['☀️','⛅','🌤️','🌬️'][Math.floor(Math.random()*4)];
+    return{temp:+t.toFixed(1),hum:Math.floor(35+Math.random()*45),wind:Math.floor(8+Math.random()*22),cond:c,uv:Math.floor(4+Math.random()*7)}; },
+  forecast(n=7){ return Array.from({length:n},(_,i)=>{ const d=new Date(); d.setDate(d.getDate()+i);
+    const mx=24+Math.random()*14; const mn=mx-7-Math.random()*4;
+    return{date:d,tMax:+mx.toFixed(1),tMin:+mn.toFixed(1),rain:Math.random()>.75?+(Math.random()*20).toFixed(1):0,
+      hum:Math.floor(30+Math.random()*50),wind:Math.floor(8+Math.random()*25),icon:['☀️','🌤️','⛅','🌧️','🌬️'][Math.floor(Math.random()*5)]}; }); },
+  riskAssess(fc,cropK){ const c=CROPS[cropK]; if(!c)return null;
+    let sc=100; const iss=[],rec=[];
+    fc.forEach(d=>{ if(d.tMax>c.optT[1]+5){sc-=12;iss.push(`${d.tMax}°C`);} if(d.tMin<c.optT[0]-3){sc-=15;iss.push(`${d.tMin}°C frost`);} if(d.wind>45){sc-=8;iss.push(`${d.wind}km/h wind`);} if(d.rain>30){sc-=6;iss.push(`${d.rain}mm rain`);} });
+    if(sc>=75)rec.push({ar:'الطقس مناسب — تابع الجدول',en:'Weather suitable — follow schedule'});
+    else if(sc>=55){rec.push({ar:'راقب الطقس يومياً',en:'Monitor weather daily'});rec.push({ar:'تأكد من الصرف',en:'Check drainage'});}
+    else{rec.push({ar:'اتخذ إجراءات وقائية عاجلة',en:'Take urgent protective measures'});rec.push({ar:'استخدم مظلات التشعيش',en:'Use shade nets'});}
+    return{score:Math.max(0,sc),level:sc>=75?'low':sc>=50?'med':'high',iss,rec}; }
+};
+const Advisor = {
+  score(k,{soilIdx,month,wx}){ const c=CROPS[k]; if(!c)return 0;
+    let s=100;
+    if(!c.months.includes(month))s-=35;
+    const tt=wx.temp; if(tt<c.optT[0])s-=Math.min(25,(c.optT[0]-tt)*3); else if(tt>c.optT[1])s-=Math.min(25,(tt-c.optT[1])*3);
+    if(wx.hum<c.optH[0])s-=10; else if(wx.hum>c.optH[1])s-=8;
+    if(soilIdx===2)s+=5;
+    return Math.max(0,Math.min(100,Math.round(s))); },
+  recommend({soilIdx,area,wx,lang}){ const month=new Date().getMonth()+1;
+    return Object.entries(CROPS).map(([k,c])=>{ const sc=Advisor.score(k,{soilIdx,month,wx}); const pn=(c.profit-c.cost)*(+area||1);
+      return{key:k,name:lang==='en'?c.en:c.ar,emoji:c.emoji,season:lang==='en'?c.season.en:c.season.ar,
+        days:c.days,water:lang==='en'?c.water.en:c.water.ar,score:sc,profit:c.profit,cost:c.cost,netProfit:pn,risk:c.risk}; })
+    .sort((a,b)=>b.score-a.score||b.netProfit-a.netProfit).slice(0,6); }
+};
+const YieldSim = {
+  predict(k,area,soilIdx,irrIdx,wx){ const c=CROPS[k]; if(!c)return null;
+    const sf=SOIL_F[soilIdx]??0.9; const ir=IRR_EFF[irrIdx]??0.65;
+    const td=Math.abs(wx.temp-(c.optT[0]+c.optT[1])/2); const tf=Math.max(0.5,1-td/40);
+    const baseY={wheat:2800,maize:3500,rice:5000,cotton:700,tomato:8000,potato:6000,onion:5000,fava:900,vegetables:7000}[k]||3000;
+    const aY=Math.round(baseY*sf*ir*tf); const pr=c.profit/baseY;
+    const rev=Math.round(aY*(+area||1)*pr); const cost=Math.round(c.cost*(+area||1)); const profit=rev-cost;
+    const scen=[
+      {ar:'موجة حر',en:'Heat wave',loss:35,cause:{ar:'ارتفاع الحرارة',en:'Temperature spike'}},
+      {ar:'صقيع',en:'Frost',loss:50,cause:{ar:'انخفاض حاد',en:'Sharp temperature drop'}},
+      {ar:'مرض فطري',en:'Fungal disease',loss:28,cause:{ar:'رطوبة مفرطة',en:'Excess humidity'}},
+      {ar:'جفاف أسبوعين',en:'Two-week drought',loss:22,cause:{ar:'نقص مائي',en:'Water deficit'}},
+      {ar:'انهيار السعر 30%',en:'Price crash 30%',loss:0,priceDrop:30,cause:{ar:'ظروف السوق',en:'Market conditions'}},
+      {ar:'آفات حشرية',en:'Pest infestation',loss:18,cause:{ar:'إصابة المحصول',en:'Crop attack'}},
+    ].map(s=>{ const eY=aY*(+area||1)*(1-(s.loss||0)/100); const eP=pr*(1-(s.priceDrop||0)/100);
+      return{...s,net:Math.round(eY*eP)-cost,isLoss:Math.round(eY*eP)<cost}; });
+    return{aY,totalY:aY*(+area||1),rev,cost,profit,roi:+((profit/cost)*100).toFixed(1),scen,price:+pr.toFixed(2)}; }
+};
+const IrrSim = {
+  schedule(k,soilIdx,area,irrIdx,n=7){ const c=CROPS[k]||CROPS.wheat;
+    const sf=SOIL_F[soilIdx]??1; const ef=IRR_EFF[irrIdx]??0.65;
+    return Wx.forecast(n).map(d=>{ const eto=6*(1+(d.tMax-25)/30)*(1-d.hum/200);
+      const rr=d.rain*0.75; const net=Math.max(0,eto-rr); const gr=net/ef/sf;
+      const vol=+(gr*(+area||1)*4200/1000).toFixed(1);
+      return{date:d.date,should:gr>1.2,need:+gr.toFixed(1),vol,rain:d.rain,temp:d.tMax,icon:d.icon}; }); }
+};
+const PriceSim = {
+  predict(k,gov){ const c=CROPS[k]; if(!c)return null;
+    const base=c.profit/(c.profit>15000?3000:2000); const p=+(base*(1+(Math.random()-.5)*.3)).toFixed(2);
+    const trend=[{ar:'صاعد 📈',en:'Rising 📈'},{ar:'مستقر ➡️',en:'Stable ➡️'},{ar:'صاعد 📈',en:'Rising 📈'}][Math.floor(Math.random()*3)];
+    return{pred:p,min:+(p*.82).toFixed(2),max:+(p*1.22).toFixed(2),trend,conf:['high','medium'][Math.floor(Math.random()*2)]}; },
+  markets(k){ const c=CROPS[k]; if(!c)return[]; const base=c.profit/(c.profit>15000?3000:2000);
+    return GOVS.slice(0,10).map(g=>({gov:g,price:+(base*(0.82+Math.random()*.38)).toFixed(2)})).sort((a,b)=>b.price-a.price); }
+};
+const SoilSim = {
+  analyze({ph,organic,nitrogen,phosphorus,potassium,salinity}){
+    let sc=100; const issues=[],recs=[];
+    if(ph!==undefined){if(ph<6.0||ph>8.0){sc-=20;issues.push({ar:`pH ${ph} خارج النطاق`,en:`pH ${ph} out of range`});}}
+    if(organic!==undefined&&organic<1.5){sc-=15;issues.push({ar:'مادة عضوية منخفضة',en:'Low organic matter'});recs.push({name:{ar:'سماد بلدي',en:'Farmyard manure'},qty:'3000 kg/fed',pri:'high'});}
+    if(nitrogen!==undefined&&nitrogen<20){sc-=10;recs.push({name:{ar:'يوريا 46%',en:'Urea 46%'},qty:'120 kg/fed',pri:'high'});}
+    if(phosphorus!==undefined&&phosphorus<10){sc-=10;recs.push({name:{ar:'سوبر فوسفات',en:'Superphosphate'},qty:'200 kg/fed',pri:'med'});}
+    if(potassium!==undefined&&potassium<80){sc-=10;recs.push({name:{ar:'كبريتات البوتاسيوم',en:'Potassium Sulphate'},qty:'100 kg/fed',pri:'med'});}
+    if(salinity!==undefined&&salinity>4){sc-=20;issues.push({ar:`ملوحة عالية: ${salinity}`,en:`High salinity: ${salinity}`});recs.push({name:{ar:'غسيل التربة',en:'Soil leaching'},qty:'Before season',pri:'high'});}
+    const lv=sc>=75?{ar:'جيدة',en:'Good'}:sc>=50?{ar:'متوسطة',en:'Fair'}:{ar:'تحتاج تحسين',en:'Needs improvement'};
+    return{score:Math.max(0,sc),level:lv,issues,recs}; }
+};
+const GwSim = {
+  assess({lng,soilIdx,elevation}){
+    let sc=50; const nd=Math.abs(lng-31.2);
+    if(nd<2)sc+=30; else if(nd<5)sc+=20; else if(nd<15)sc+=10; else if(nd>30)sc-=20;
+    if(elevation!==undefined){if(elevation<50)sc+=10; else if(elevation>300)sc-=15;}
+    if(soilIdx===1)sc+=8; else if(soilIdx===0)sc-=5;
+    sc=Math.max(5,Math.min(95,sc));
+    const prob=sc>=70?{ar:'عالية',en:'High'}:sc>=45?{ar:'متوسطة',en:'Moderate'}:sc>=25?{ar:'منخفضة',en:'Low'}:{ar:'منخفضة جداً',en:'Very Low'};
+    const dMin=sc>=70?15:sc>=45?50:150; const dMax=sc>=70?60:sc>=45?200:500;
+    const rec=sc>=70?{ar:'الموقع مشجع. نصح بمسح جيوفيزيائي للتأكيد.',en:'Site promising. Geophysical survey recommended.'}
+      :sc>=45?{ar:'إمكانية محتملة. يجب دراسة مسبقة.',en:'Moderate potential. Pre-survey required.'}
+      :{ar:'احتمالية منخفضة. يُنصح بموقع بديل.',en:'Low probability. Consider alternative site.'};
+    return{score:sc,prob,dMin,dMax,costMin:dMin*800,costMax:dMax*800,rec}; }
+};
+
+/* ══════════════════════════════════════════════
+   SHARED UI COMPONENTS
+══════════════════════════════════════════════ */
+const Spin = () => <i className="fas fa-circle-notch spin" style={{marginLeft:4}}/>;
+const Ico = ({n,s=''}) => <i className={`fas fa-${n} ${s}`}/>;
+
+const VireonLogo = ({size=38}) => (
+  <svg width={size} height={size} viewBox="0 0 100 100" fill="none">
+    {/* V shape base */}
+    <path d="M15 20 L50 72 L85 20" stroke="#0e2844" strokeWidth="14" strokeLinecap="round" strokeLinejoin="round" fill="none"/>
+    {/* Leaf 1 */}
+    <path d="M20 22 Q35 5 50 20 Q38 35 22 30 Z" fill="url(#g1)"/>
+    {/* Leaf 2 */}
+    <path d="M80 22 Q68 5 50 20 Q62 38 78 32 Z" fill="url(#g2)"/>
+    {/* Orbital ring */}
+    <ellipse cx="50" cy="52" rx="38" ry="12" stroke="url(#g3)" strokeWidth="2.5" fill="none" opacity="0.8"/>
+    {/* Star spark */}
+    <path d="M76 18 L78 23 L83 25 L78 27 L76 32 L74 27 L69 25 L74 23 Z" fill="#a8dbb8" opacity="0.9"/>
+    <defs>
+      <linearGradient id="g1" x1="20" y1="22" x2="50" y2="20" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stopColor="#123524"/>
+        <stop offset="100%" stopColor="#2e9e8c"/>
+      </linearGradient>
+      <linearGradient id="g2" x1="80" y1="22" x2="50" y2="20" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stopColor="#1a7a6a"/>
+        <stop offset="100%" stopColor="#3bc49e"/>
+      </linearGradient>
+      <linearGradient id="g3" x1="12" y1="52" x2="88" y2="52" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stopColor="#0e2844"/>
+        <stop offset="50%" stopColor="#2e9e8c"/>
+        <stop offset="100%" stopColor="#0e2844"/>
+      </linearGradient>
+    </defs>
+  </svg>
+);
+
+const ScoreRing = ({score}) => (
+  <div className="ring-wrap" style={{'--pct':`${score}%`}}>
+    <span className="ring-val">{score}%</span>
+  </div>
+);
+
+const RiskBadge = ({level, t}) => {
+  const map = { low:['badge-green', t.risk_low], med:['badge-warn', t.risk_med], high:['badge-red', t.risk_high] };
+  const [cls,lbl] = map[level]||map.med;
+  return <span className={`badge ${cls}`}>{lbl}</span>;
+};
+
+const Field = ({label, icon, children}) => (
+  <div className="field">
+    {label && <label>{label}</label>}
+    {icon ? <div className="input-wrap"><span className="iicon"><Ico n={icon}/></span>{children}</div> : children}
+  </div>
+);
+
+/* ══ Auth Modal ══ */
+const AuthModal = ({t, onClose, onSuccess}) => {
+  const [tab,setTab]=useState('login');
+  const [f,setF]=useState({name:'',phone:'',password:'',confirm:'',gov:'',farmSize:''});
+  const [msg,setMsg]=useState(null); const [loading,setLoading]=useState(false);
+  const up=(k,v)=>setF(p=>({...p,[k]:v}));
+  const submit=()=>{
+    setLoading(true); setMsg(null);
+    setTimeout(()=>{
+      if(tab==='login'){
+        if(!f.phone||!f.password){setMsg({t:'bad',m:t.lang==='en'?'Fill all fields':'يجب ملء جميع الحقول'});setLoading(false);return;}
+        const r=Auth.login(f.phone,f.password);
+        if(r.ok)onSuccess(r.user); else{setMsg({t:'bad',m:r.msg});setLoading(false);}
+      } else {
+        if(!f.name||!f.phone||!f.password){setMsg({t:'bad',m:t.lang==='en'?'Fill all fields':'يجب ملء جميع الحقول'});setLoading(false);return;}
+        if(f.password!==f.confirm){setMsg({t:'bad',m:t.lang==='en'?'Passwords do not match':'كلمتا المرور غير متطابقتين'});setLoading(false);return;}
+        const r=Auth.reg(f);
+        if(r.ok)onSuccess(r.user); else{setMsg({t:'bad',m:r.msg});setLoading(false);}
+      }
+    },800);
+  };
+  return (
+    <div className="modal-bg" onClick={onClose}>
+      <div className="modal" onClick={e=>e.stopPropagation()}>
+        <div className="modal-title">
+          <span className="modal-h"><VireonLogo size={28}/> {t.brand}</span>
+          <button className="icon-btn" onClick={onClose}><Ico n="times"/></button>
+        </div>
+        <div className="tabs">
+          <button className={`tab ${tab==='login'?'on':''}`} onClick={()=>setTab('login')}>{t.login}</button>
+          <button className={`tab ${tab==='register'?'on':''}`} onClick={()=>setTab('register')}>{t.register}</button>
+        </div>
+        {msg && <div className={`alert alert-${msg.t}`}><Ico n="exclamation-circle"/>{msg.m}</div>}
+        {tab==='register'&&<>
+          <Field label={t.full_name} icon="user"><input className="input" value={f.name} onChange={e=>up('name',e.target.value)} placeholder="Ahmed Mohamed"/></Field>
+          <div className="grid-2">
+            <Field label={t.governorate}>
+              <select className="fselect" value={f.gov} onChange={e=>up('gov',e.target.value)}>
+                <option value="">—</option>{GOVS.map(g=><option key={g.en} value={t.lang==='en'?g.en:g.ar}>{t.lang==='en'?g.en:g.ar}</option>)}
+              </select>
+            </Field>
+            <Field label={t.farm_size} icon="ruler-combined"><input className="input" type="number" min="0.1" step="0.1" value={f.farmSize} onChange={e=>up('farmSize',e.target.value)} placeholder="5"/></Field>
+          </div>
+        </>}
+        <Field label={t.phone} icon="phone"><input className="input" value={f.phone} onChange={e=>up('phone',e.target.value)} placeholder="01xxxxxxxxx"/></Field>
+        <Field label={t.password} icon="lock"><input className="input" type="password" value={f.password} onChange={e=>up('password',e.target.value)} placeholder="••••••••"/></Field>
+        {tab==='register'&&<Field label={t.confirm_pass} icon="lock"><input className="input" type="password" value={f.confirm} onChange={e=>up('confirm',e.target.value)} placeholder="••••••••"/></Field>}
+        <button className="btn btn-primary" style={{width:'100%',marginTop:8,padding:'11px'}} onClick={submit} disabled={loading}>
+          {loading?<><Spin/>{t.loading}</>:<><Ico n={tab==='login'?'sign-in-alt':'user-plus'}/> {tab==='login'?t.login:t.register}</>}
+        </button>
+      </div>
+    </div>
+  );
+};
+
+/* ══ Scenario Create Modal ══ */
+const CreateModal = ({t,user,onClose,onSave}) => {
+  const li = t.lang;
+  const [f,setF]=useState({name:'',cropKey:'',area:'',gov:user?.gov||'',soilIdx:2,irrIdx:0,startDate:'',notes:''});
+  const [msg,setMsg]=useState(null); const [loading,setLoading]=useState(false);
+  const up=(k,v)=>setF(p=>({...p,[k]:v}));
+  const save=()=>{
+    if(!f.name||!f.cropKey||!f.area){setMsg(li==='en'?'Fill name, crop and area':'يجب ملء الاسم والمحصول والمساحة');return;}
+    setLoading(true);
+    setTimeout(()=>{
+      const c=CROPS[f.cropKey]; const area=+f.area||1;
+      const sf=SOIL_F[f.soilIdx]??0.9; const ef=IRR_EFF[f.irrIdx]??0.65;
+      const baseY={wheat:2800,maize:3500,rice:5000,cotton:700,tomato:8000,potato:6000,onion:5000,fava:900,vegetables:7000}[f.cropKey]||3000;
+      const aY=Math.round(baseY*sf*ef); const pr=c.profit/baseY;
+      const rev=Math.round(aY*area*pr); const cost=Math.round(c.cost*area);
+      const rl={low:li==='en'?'Low':'منخفض',med:li==='en'?'Medium':'متوسط',high:li==='en'?'High':'عالي'};
+      const ns=ScenDB.save({...f,area,cost,revenue:rev,profit:rev-cost,riskLevel:rl[c.risk],uid:user.id});
+      setLoading(false); onSave(ns); onClose();
+    },700);
+  };
+  const cc=f.cropKey?CROPS[f.cropKey]:null;
+  return(
+    <div className="modal-bg" onClick={onClose}>
+      <div className="modal" onClick={e=>e.stopPropagation()}>
+        <div className="modal-title">
+          <span className="modal-h"><Ico n="seedling" s="text-teal"/> {t.new_scenario}</span>
+          <button className="icon-btn" onClick={onClose}><Ico n="times"/></button>
+        </div>
+        {msg&&<div className="alert alert-bad"><Ico n="exclamation-circle"/>{msg}</div>}
+        <Field label={t.scen_name} icon="tag"><input className="input" value={f.name} onChange={e=>up('name',e.target.value)} placeholder={li==='en'?'Wheat Season 2025':'موسم قمح 2025'}/></Field>
+        <div className="grid-2">
+          <Field label={t.crop}>
+            <select className="fselect" value={f.cropKey} onChange={e=>up('cropKey',e.target.value)}>
+              <option value="">—</option>{cropList(li).map(o=><option key={o.value} value={o.value}>{o.label}</option>)}
+            </select>
+          </Field>
+          <Field label={t.area} icon="ruler-combined"><input className="input" type="number" min="0.1" step="0.1" value={f.area} onChange={e=>up('area',e.target.value)} placeholder="1"/></Field>
+        </div>
+        <div className="grid-2">
+          <Field label={t.governorate}>
+            <select className="fselect" value={f.gov} onChange={e=>up('gov',e.target.value)}>
+              <option value="">—</option>{GOVS.map(g=><option key={g.en} value={li==='en'?g.en:g.ar}>{li==='en'?g.en:g.ar}</option>)}
+            </select>
+          </Field>
+          <Field label={t.soil_type}>
+            <select className="fselect" value={f.soilIdx} onChange={e=>up('soilIdx',+e.target.value)}>
+              {SOILS[li==='en'?'en':'ar'].map((s,i)=><option key={i} value={i}>{s}</option>)}
+            </select>
+          </Field>
+        </div>
+        <div className="grid-2">
+          <Field label={t.irr_method}>
+            <select className="fselect" value={f.irrIdx} onChange={e=>up('irrIdx',+e.target.value)}>
+              {IRR[li==='en'?'en':'ar'].map((s,i)=><option key={i} value={i}>{s}</option>)}
+            </select>
+          </Field>
+          <Field label={t.start_date} icon="calendar"><input className="input" type="date" value={f.startDate} onChange={e=>up('startDate',e.target.value)}/></Field>
+        </div>
+        {cc&&<div style={{background:'var(--elevated)',borderRadius:8,padding:12,marginBottom:14,fontSize:13,border:'1px solid var(--border)'}}>
+          <div style={{fontWeight:600,marginBottom:6,display:'flex',gap:6}}>{cc.emoji} {t.crop_info}</div>
+          <div style={{display:'flex',gap:16,flexWrap:'wrap',color:'var(--tx-2)'}}>
+            <span>⏱ {cc.days} {t.days}</span><span>💧 {li==='en'?cc.water.en:cc.water.ar}</span>
+            <span style={{color:'var(--accent2)'}}>💰 {((cc.profit-cc.cost)*(+f.area||1)).toLocaleString()} EGP</span>
+          </div>
+        </div>}
+        <Field label={t.notes}><textarea className="input" value={f.notes} onChange={e=>up('notes',e.target.value)} placeholder={t.notes_ph}/></Field>
+        <div style={{display:'flex',gap:10,justifyContent:'flex-end',marginTop:8}}>
+          <button className="btn btn-outline" onClick={onClose}>{t.cancel}</button>
+          <button className="btn btn-primary" onClick={save} disabled={loading}>{loading?<><Spin/>{t.loading}</>:<><Ico n="save"/> {t.save}</>}</button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+/* ══ User Dropdown ══ */
+const UserDrop = ({user,t,onLogout,onNavigate}) => {
+  const [open,setOpen]=useState(false); const ref=useRef();
+  useEffect(()=>{ const h=e=>{if(ref.current&&!ref.current.contains(e.target))setOpen(false);}; document.addEventListener('mousedown',h); return()=>document.removeEventListener('mousedown',h); },[]);
+  return(
+    <div style={{position:'relative'}} ref={ref}>
+      <button style={{display:'flex',alignItems:'center',gap:8,background:'var(--elevated)',border:'1px solid var(--border)',borderRadius:8,padding:'6px 12px',cursor:'pointer',color:'var(--tx-1)',fontFamily:'inherit'}} onClick={()=>setOpen(!open)}>
+        <div style={{width:26,height:26,borderRadius:'50%',background:'rgba(46,158,140,0.15)',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
+          <Ico n="user" s="text-teal" style={{fontSize:11}}/>
+        </div>
+        <span style={{fontSize:13,fontWeight:500}}>{user.name?.split(' ')[0]||user.phone}</span>
+        <Ico n={`chevron-${open?'up':'down'}`} s="text-muted" style={{fontSize:9}}/>
+      </button>
+      {open&&<div className="drop-panel">
+        <div style={{padding:'10px 14px',borderBottom:'1px solid var(--border)'}}>
+          <div style={{fontWeight:600,fontSize:13}}>{user.name||user.phone}</div>
+          <div style={{fontSize:11,color:'var(--tx-3)'}}>{user.gov||t.tagline}</div>
+        </div>
+        {[{p:'dashboard',i:'th-large',l:t.dashboard},{p:'scenarios',i:'folder-open',l:t.scenarios}].map(n=>(
+          <div key={n.p} className="drop-item" onClick={()=>{setOpen(false);onNavigate(n.p);}}><Ico n={n.i}/>{n.l}</div>
+        ))}
+        <div style={{borderTop:'1px solid var(--border)',margin:'4px 0'}}/>
+        <div className="drop-item" style={{color:'var(--danger)'}} onClick={()=>{setOpen(false);onLogout();}}><Ico n="sign-out-alt"/>{t.logout}</div>
+      </div>}
+    </div>
+  );
+};
+
+/* ══════════════════════════════════════════════
+   FEATURE PAGES
+══════════════════════════════════════════════ */
+const CropPage = ({t,user}) => {
+  const li=t.lang;
+  const [gov,setGov]=useState(user?.gov||''); const [si,setSi]=useState(2); const [area,setArea]=useState(user?.farmSize||'1');
+  const [res,setRes]=useState(null); const [wx,setWx]=useState(null); const [loading,setLoading]=useState(false);
+  const run=()=>{setLoading(true);setTimeout(()=>{const w=Wx.cur(gov);setWx(w);setRes(Advisor.recommend({soilIdx:si,area,wx:w,lang:li}));setLoading(false);},900);};
+  return(
+    <div className="page-enter">
+      <div className="sec-row"><div><div className="sec-h"><Ico n="leaf" s="text-teal"/>{t.crop_rec}</div><p className="sec-sub">{li==='en'?'AI-powered crop recommendations based on your location and climate':'توصيات مبنية على موقعك والمناخ الحالي'}</p></div></div>
+      <div className="card" style={{padding:20,marginBottom:20}}>
+        <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(150px,1fr))',gap:12,marginBottom:14}}>
+          <Field label={t.governorate}><select className="fselect" value={gov} onChange={e=>setGov(e.target.value)}><option value="">—</option>{GOVS.map(g=><option key={g.en} value={li==='en'?g.en:g.ar}>{li==='en'?g.en:g.ar}</option>)}</select></Field>
+          <Field label={t.soil_type}><select className="fselect" value={si} onChange={e=>setSi(+e.target.value)}>{SOILS[li==='en'?'en':'ar'].map((s,i)=><option key={i} value={i}>{s}</option>)}</select></Field>
+          <Field label={t.area} icon="ruler-combined"><input className="input" type="number" min="0.1" step="0.1" value={area} onChange={e=>setArea(e.target.value)}/></Field>
+        </div>
+        <button className="btn btn-primary" onClick={run} disabled={loading||!gov}>{loading?<><Spin/>{t.loading}</>:<><Ico n="search"/> {t.get_recs}</>}</button>
+      </div>
+      {wx&&<div className="card" style={{padding:14,marginBottom:18,display:'flex',gap:20,flexWrap:'wrap',alignItems:'center'}}>
+        <div style={{display:'flex',alignItems:'center',gap:8}}><span style={{fontSize:28}}>{wx.cond}</span><div><div style={{fontSize:22,fontWeight:700}}>{wx.temp}°C</div><div style={{fontSize:11,color:'var(--tx-3)'}}>{li==='en'?'Current Weather':'الطقس الحالي'}</div></div></div>
+        {[[li==='en'?'Humidity':'الرطوبة',wx.hum+'%'],[li==='en'?'Wind':'الرياح',wx.wind+' km/h'],[li==='en'?'UV':'أشعة UV',wx.uv]].map(([l,v])=>(
+          <div key={l} style={{fontSize:13}}><span style={{color:'var(--tx-3)'}}>{l}: </span><strong>{v}</strong></div>
+        ))}
+      </div>}
+      {res&&<div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(270px,1fr))',gap:14}} className="stagger">
+        {res.map(r=>(
+          <div key={r.key} className="card card-glow" style={{padding:18}}>
+            <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',marginBottom:12}}>
+              <div style={{display:'flex',alignItems:'center',gap:8}}>
+                <span style={{fontSize:26}}>{r.emoji}</span>
+                <div><div style={{fontWeight:700,fontSize:16}}>{r.name}</div><div style={{fontSize:12,color:'var(--tx-3)'}}>{r.season} · {r.days} {t.days}</div></div>
+              </div>
+              <ScoreRing score={r.score}/>
+            </div>
+            <div style={{marginBottom:10}}>
+              <div style={{display:'flex',justifyContent:'space-between',fontSize:12,marginBottom:4}}><span style={{color:'var(--tx-3)'}}>{t.match_score}</span><span style={{fontWeight:700,color:r.score>=70?'var(--accent2)':r.score>=50?'var(--warn)':'var(--danger)'}}>{r.score}%</span></div>
+              <div className="prog"><div className="prog-bar" style={{width:r.score+'%',background:r.score>=70?undefined:r.score>=50?'linear-gradient(90deg,var(--warn),#f0b060)':'linear-gradient(90deg,var(--danger),#e07070)'}}></div></div>
+            </div>
+            <div className="mrow" style={{fontSize:13}}><span style={{color:'var(--tx-3)'}}>{t.profit}/fed</span><span style={{color:'var(--accent2)',fontWeight:700}}>EGP {((r.profit-r.cost)*(+area||1)).toLocaleString()}</span></div>
+            <div className="mrow" style={{fontSize:13}}><span style={{color:'var(--tx-3)'}}>{t.water_needs}</span><span>{r.water}</span></div>
+            <div style={{marginTop:10}}><RiskBadge level={r.risk} t={t}/></div>
+          </div>
+        ))}
+      </div>}
+    </div>
+  );
+};
+
+const RiskPage = ({t}) => {
+  const li=t.lang;
+  const [ck,setCk]=useState(''); const [gov,setGov]=useState('');
+  const [res,setRes]=useState(null); const [fc,setFc]=useState(null); const [loading,setLoading]=useState(false);
+  const lcol={low:'var(--accent2)',med:'var(--warn)',high:'var(--danger)'};
+  const run=()=>{if(!ck)return;setLoading(true);setTimeout(()=>{const f=Wx.forecast(7);setFc(f);setRes(Wx.riskAssess(f,ck));setLoading(false);},900);};
+  return(
+    <div className="page-enter">
+      <div className="sec-row"><div><div className="sec-h"><Ico n="exclamation-triangle" s="text-warn"/>{t.risk}</div><p className="sec-sub">{li==='en'?'Analyze seasonal risks using 7-day weather forecasts':'تحليل مخاطر الموسم بناءً على توقعات الطقس'}</p></div></div>
+      <div className="card" style={{padding:20,marginBottom:20}}>
+        <div className="grid-2" style={{marginBottom:14}}>
+          <Field label={t.crop}><select className="fselect" value={ck} onChange={e=>setCk(e.target.value)}><option value="">—</option>{cropList(li).map(o=><option key={o.value} value={o.value}>{o.label}</option>)}</select></Field>
+          <Field label={t.governorate}><select className="fselect" value={gov} onChange={e=>setGov(e.target.value)}><option value="">—</option>{GOVS.map(g=><option key={g.en} value={li==='en'?g.en:g.ar}>{li==='en'?g.en:g.ar}</option>)}</select></Field>
+        </div>
+        <button className="btn btn-primary" onClick={run} disabled={loading||!ck}>{loading?<><Spin/>{t.loading}</>:<><Ico n="chart-area"/> {t.analyze}</>}</button>
+      </div>
+      {res&&fc&&<div className="stagger">
+        <div className="card" style={{padding:22,marginBottom:14}}>
+          <div style={{display:'flex',alignItems:'center',gap:20,flexWrap:'wrap'}}>
+            <div style={{textAlign:'center'}}>
+              <div style={{fontFamily:"'DM Serif Display',serif",fontSize:52,fontWeight:700,lineHeight:1,color:lcol[res.level]}}>{res.score}</div>
+              <div style={{fontSize:11,color:'var(--tx-3)',textTransform:'uppercase',letterSpacing:1}}>{t.safety_score}</div>
+            </div>
+            <div style={{flex:1,minWidth:160}}>
+              <div style={{display:'flex',alignItems:'center',gap:8,marginBottom:8}}>
+                <span style={{fontWeight:600}}>{li==='en'?'Overall Risk:':'مستوى الخطورة:'}</span><RiskBadge level={res.level} t={t}/>
+              </div>
+              <div className="prog" style={{height:8}}><div className="prog-bar" style={{width:res.score+'%',height:8,background:res.level==='low'?undefined:res.level==='med'?'linear-gradient(90deg,var(--warn),#f0b060)':'linear-gradient(90deg,var(--danger),#e07070)'}}></div></div>
+            </div>
+          </div>
+        </div>
+        <div className="grid-2" style={{marginBottom:14}}>
+          <div className="card" style={{padding:16}}>
+            <div style={{fontWeight:600,marginBottom:10,display:'flex',gap:6}}><Ico n="exclamation-circle" s="text-danger"/>{t.risk_ind}</div>
+            {res.iss.length===0?<div style={{color:'var(--accent2)',fontSize:13}}>✓ {li==='en'?'No weather risks detected':'لا توجد مخاطر مكتشفة'}</div>:
+              res.iss.map((v,i)=><div key={i} style={{fontSize:13,color:'var(--danger)',marginBottom:4,display:'flex',gap:6}}><span>•</span>{v}</div>)}
+          </div>
+          <div className="card" style={{padding:16}}>
+            <div style={{fontWeight:600,marginBottom:10,display:'flex',gap:6}}><Ico n="lightbulb" s="text-gold"/>{t.recs}</div>
+            {res.rec.map((r,i)=><div key={i} style={{fontSize:13,color:'var(--tx-2)',marginBottom:4,display:'flex',gap:6}}><span style={{color:'var(--accent2)'}}>›</span>{li==='en'?r.en:r.ar}</div>)}
+          </div>
+        </div>
+        <div className="card" style={{padding:16}}>
+          <div style={{fontWeight:600,marginBottom:12}}><Ico n="calendar-week" s="text-info"/> {t.week_forecast}</div>
+          <div className="forecast-strip">
+            {fc.map((d,i)=>(
+              <div key={i} className="wx-tile">
+                <div style={{fontSize:11,color:'var(--tx-3)',marginBottom:4}}>{d.date.toLocaleDateString(li==='en'?'en-GB':'ar-EG',{weekday:'short',day:'numeric'})}</div>
+                <div style={{fontSize:22,margin:'4px 0'}}>{d.icon}</div>
+                <div style={{fontSize:17,fontWeight:700}}>{d.tMax}°</div>
+                <div style={{fontSize:11,color:'var(--tx-3)'}}>{d.tMin}°</div>
+                {d.rain>0&&<div style={{fontSize:11,color:'var(--info)',marginTop:2}}>🌧 {d.rain}mm</div>}
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>}
+    </div>
+  );
+};
+
+const AlertsPage = ({t,user}) => {
+  const li=t.lang;
+  const [alerts,setAlerts]=useState([]); const [loading,setLoading]=useState(false);
+  const gen=()=>{setLoading(true);setTimeout(()=>{
+    const fc=Wx.forecast(7); const out=[];
+    fc.forEach(d=>{
+      const ds=d.date.toLocaleDateString(li==='en'?'en-GB':'ar-EG',{weekday:'short',day:'numeric'});
+      if(d.tMax>=40)out.push({id:Math.random(),sev:'high',ico:'🌡️',title:{ar:'موجة حر',en:'Heat Wave'},msg:{ar:`${d.tMax}°C يوم ${ds}`,en:`${d.tMax}°C on ${ds}`},rec:{ar:'الري في الصباح الباكر أو المساء',en:'Irrigate early morning or evening'}});
+      if(d.tMin<=3)out.push({id:Math.random(),sev:'high',ico:'❄️',title:{ar:'خطر صقيع',en:'Frost Risk'},msg:{ar:`${d.tMin}°C يوم ${ds}`,en:`${d.tMin}°C on ${ds}`},rec:{ar:'غطِّ النباتات الحساسة',en:'Cover sensitive plants'}});
+      if(d.wind>=50)out.push({id:Math.random(),sev:'med',ico:'💨',title:{ar:'رياح شديدة',en:'Strong Winds'},msg:{ar:`${d.wind} كم/س يوم ${ds}`,en:`${d.wind} km/h on ${ds}`},rec:{ar:'تجنب الرش والتسميد',en:'Avoid spraying and fertilizing'}});
+      if(d.rain>=30)out.push({id:Math.random(),sev:'med',ico:'🌧️',title:{ar:'أمطار غزيرة',en:'Heavy Rain'},msg:{ar:`${d.rain} مم يوم ${ds}`,en:`${d.rain}mm on ${ds}`},rec:{ar:'تحقق من قنوات الصرف',en:'Check drainage channels'}});
+      if(d.hum>80)out.push({id:Math.random(),sev:'med',ico:'🍄',title:{ar:'خطر مرض فطري',en:'Fungal Disease Risk'},msg:{ar:`رطوبة ${d.hum}% يوم ${ds}`,en:`Humidity ${d.hum}% on ${ds}`},rec:{ar:'ضع مبيد وقائي',en:'Apply preventive fungicide'}});
+    });
+    if(!out.length)out.push({id:1,sev:'low',ico:'✅',title:{ar:'الجو مناسب',en:'Weather Clear'},msg:{ar:'لا توجد مخاطر هذا الأسبوع',en:'No weather risks this week'},rec:{ar:'تابع جدول الري',en:'Follow your irrigation schedule'}});
+    setAlerts(out); setLoading(false);
+  },700);};
+  useEffect(()=>gen(),[]);
+  const sc={high:'var(--danger)',med:'var(--warn)',low:'var(--accent2)'};
+  return(
+    <div className="page-enter">
+      <div className="sec-row">
+        <div><div className="sec-h"><Ico n="bell" s="text-danger"/>{t.alerts}</div><p className="sec-sub">{li==='en'?'Proactive weather-based alerts for your farm':'تنبيهات استباقية بناءً على التوقعات الجوية'}</p></div>
+        <button className="btn btn-outline" onClick={gen} disabled={loading}><Ico n="sync-alt"/> {t.update}</button>
+      </div>
+      {loading?<div style={{textAlign:'center',padding:48,color:'var(--tx-3)'}}><Spin/></div>:(
+        <div className="stagger">
+          {alerts.map(a=>(
+            <div key={a.id} className="card" style={{padding:16,marginBottom:10,borderRight:`3px solid ${sc[a.sev]}`}}>
+              <div style={{display:'flex',alignItems:'flex-start',gap:12}}>
+                <span style={{fontSize:26,lineHeight:1}}>{a.ico}</span>
+                <div style={{flex:1}}>
+                  <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start'}}>
+                    <span style={{fontWeight:700,fontSize:15}}>{li==='en'?a.title.en:a.title.ar}</span>
+                    <span className={`badge ${a.sev==='high'?'badge-red':a.sev==='med'?'badge-warn':'badge-green'}`}>{a.sev==='high'?t.risk_high:a.sev==='med'?t.risk_med:t.risk_low}</span>
+                  </div>
+                  <p style={{fontSize:13,color:'var(--tx-2)',margin:'4px 0'}}>{li==='en'?a.msg.en:a.msg.ar}</p>
+                  {a.rec&&<div style={{fontSize:12,color:'var(--accent2)',display:'flex',gap:4}}><Ico n="lightbulb"/> {li==='en'?a.rec.en:a.rec.ar}</div>}
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
+
+const DecisionPage = ({t,user}) => {
+  const li=t.lang;
+  const [gov,setGov]=useState(user?.gov||''); const [si,setSi]=useState(2); const [area,setArea]=useState(user?.farmSize||'1');
+  const [res,setRes]=useState(null); const [loading,setLoading]=useState(false);
+  const run=()=>{setLoading(true);setTimeout(()=>{
+    const wx=Wx.cur(gov); const recs=Advisor.recommend({soilIdx:si,area,wx,lang:li});
+    const fc=Wx.forecast(7); const risk=recs[0]?Wx.riskAssess(fc,recs[0].key):null;
+    const mn=new Date().getMonth()+1;
+    const sa=li==='en'
+      ?(mn>=11||mn<=2?'Winter: suitable for wheat, onion, fava beans.':mn>=3&&mn<=5?'Spring: suitable for tomatoes, maize, vegetables.':'Summer: suitable for maize, cotton, rice.')
+      :(mn>=11||mn<=2?'شتاء — مناسب للقمح والبصل والفول.':mn>=3&&mn<=5?'ربيع — مناسب للطماطم والذرة والخضروات.':'صيف — مناسب للذرة والقطن والأرز.');
+    setRes({wx,recs,risk,sa});setLoading(false);
+  },900);};
+  const mo=new Date().toLocaleDateString(li==='en'?'en-US':'ar-EG',{month:'long'});
+  return(
+    <div className="page-enter">
+      <div className="sec-row"><div><div className="sec-h"><Ico n="brain" s="text-teal"/>{t.decision}</div><p className="sec-sub">{li==='en'?'Unified recommendation combining weather, soil and season':'توصية موحدة تجمع الطقس والتربة والموسم'}</p></div></div>
+      <div className="card" style={{padding:20,marginBottom:20}}>
+        <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(150px,1fr))',gap:12,marginBottom:14}}>
+          <Field label={t.governorate}><select className="fselect" value={gov} onChange={e=>setGov(e.target.value)}><option value="">—</option>{GOVS.map(g=><option key={g.en} value={li==='en'?g.en:g.ar}>{li==='en'?g.en:g.ar}</option>)}</select></Field>
+          <Field label={t.soil_type}><select className="fselect" value={si} onChange={e=>setSi(+e.target.value)}>{SOILS[li==='en'?'en':'ar'].map((s,i)=><option key={i} value={i}>{s}</option>)}</select></Field>
+          <Field label={t.area} icon="ruler-combined"><input className="input" type="number" min="0.1" step="0.1" value={area} onChange={e=>setArea(e.target.value)}/></Field>
+        </div>
+        <button className="btn btn-primary" onClick={run} disabled={loading||!gov}>{loading?<><Spin/>{t.loading}</>:<><Ico n="magic"/> {li==='en'?'Get Recommendation':'احصل على التوصية'}</>}</button>
+      </div>
+      {res&&<div className="stagger">
+        <div className="alert alert-info"><Ico n="calendar"/> <strong>{mo}:</strong> {res.sa}</div>
+        {res.recs[0]&&<div className="card card-accent" style={{padding:22,marginBottom:14}}>
+          <div style={{display:'flex',alignItems:'center',gap:14,marginBottom:12,flexWrap:'wrap'}}>
+            <span style={{fontSize:38}}>{res.recs[0].emoji}</span>
+            <div style={{flex:1}}>
+              <div style={{fontSize:11,color:'var(--accent2)',fontWeight:700,letterSpacing:1,textTransform:'uppercase',marginBottom:2}}>{t.top_crop}</div>
+              <div style={{fontFamily:"'DM Serif Display',serif",fontSize:24}}>{res.recs[0].name}</div>
+              <div style={{fontSize:13,color:'var(--tx-3)'}}>{t.match_score}: {res.recs[0].score}%</div>
+            </div>
+            <div style={{textAlign:'center'}}>
+              <div style={{fontFamily:"'DM Serif Display',serif",fontSize:22,color:'var(--accent2)'}}>EGP {((res.recs[0].profit-res.recs[0].cost)*(+area||1)).toLocaleString()}</div>
+              <div style={{fontSize:11,color:'var(--tx-3)',textTransform:'uppercase',letterSpacing:0.5}}>{t.profit}/{li==='en'?'feddan':'فدان'}</div>
+            </div>
+          </div>
+          <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
+            <span className="badge badge-teal"><Ico n="clock"/> {res.recs[0].days} {t.days}</span>
+            <span className="badge badge-navy"><Ico n="tint"/> {res.recs[0].water}</span>
+            <RiskBadge level={res.recs[0].risk} t={t}/>
+          </div>
+        </div>}
+        <div className="grid-2" style={{marginBottom:14}}>
+          <div className="card" style={{padding:16}}>
+            <div style={{fontWeight:600,marginBottom:10}}><Ico n="cloud-sun" s="text-info"/> {li==='en'?'Current Weather':'الطقس الحالي'}</div>
+            <div style={{fontFamily:"'DM Serif Display',serif",fontSize:36}}>{res.wx.temp}°C</div>
+            <div style={{fontSize:13,color:'var(--tx-3)',marginBottom:8}}>{res.wx.cond}</div>
+            <div style={{display:'flex',gap:12,fontSize:12}}><span>{res.wx.hum}% {li==='en'?'hum':'رطوبة'}</span><span>{res.wx.wind} km/h</span></div>
+          </div>
+          {res.risk&&<div className="card" style={{padding:16}}>
+            <div style={{fontWeight:600,marginBottom:10}}><Ico n="shield-alt" s="text-warn"/> {li==='en'?'Risk Summary':'ملخص المخاطر'}</div>
+            <div style={{display:'flex',alignItems:'center',gap:10,marginBottom:8}}><RiskBadge level={res.risk.level} t={t}/><span style={{fontSize:13,color:'var(--tx-3)'}}>{t.safety_score}: {res.risk.score}/100</span></div>
+            <div className="prog"><div className="prog-bar" style={{width:res.risk.score+'%'}}></div></div>
+          </div>}
+        </div>
+        <div className="card" style={{padding:16}}>
+          <div style={{fontWeight:600,marginBottom:10}}><Ico n="tasks" s="text-gold"/> {t.actions_now}</div>
+          {[
+            {i:'seedling',t:li==='en'?`Prepare land for ${res.recs[0]?.name} planting in next 2 weeks`:`ابدأ تجهيز الأرض لزراعة ${res.recs[0]?.name} خلال أسبوعين`},
+            {i:'tint',t:li==='en'?'Drip irrigation saves up to 40% water':'نظام التنقيط يوفر حتى 40% من المياه'},
+            {i:'flask',t:li==='en'?'Run soil test to optimize fertilization':'أجرِ تحليل تربة لتحسين التسميد'},
+            {i:'bell',t:li==='en'?'Enable weather alerts for proactive protection':'فعّل الإنذارات الجوية للحماية الاستباقية'},
+          ].map((a,i)=>(
+            <div key={i} style={{display:'flex',alignItems:'center',gap:10,padding:'9px 0',borderBottom:i<3?'1px solid var(--border)':undefined}}>
+              <div style={{width:30,height:30,borderRadius:7,background:'rgba(46,158,140,0.1)',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}><Ico n={a.i} s="text-teal"/></div>
+              <span style={{fontSize:13,color:'var(--tx-2)'}}>{a.t}</span>
+            </div>
+          ))}
+        </div>
+      </div>}
+    </div>
+  );
+};
+
+const YieldPage = ({t,user}) => {
+  const li=t.lang;
+  const [ck,setCk]=useState(''); const [gov,setGov]=useState(user?.gov||'');
+  const [si,setSi]=useState(2); const [area,setArea]=useState(user?.farmSize||'1'); const [ii,setIi]=useState(0);
+  const [res,setRes]=useState(null); const [loading,setLoading]=useState(false);
+  const run=()=>{setLoading(true);setTimeout(()=>{const wx=Wx.cur(gov||'Cairo');setRes(YieldSim.predict(ck,+area||1,si,ii,wx));setLoading(false);},800);};
+  return(
+    <div className="page-enter">
+      <div className="sec-row"><div><div className="sec-h"><Ico n="chart-line" s="text-teal"/>{t.yield}</div><p className="sec-sub">{li==='en'?'Predict yield, profit and simulate loss scenarios':'توقع الإنتاجية والربح مع محاكاة سيناريوهات الخسارة'}</p></div></div>
+      <div className="card" style={{padding:20,marginBottom:20}}>
+        <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(150px,1fr))',gap:12,marginBottom:14}}>
+          <Field label={t.crop}><select className="fselect" value={ck} onChange={e=>setCk(e.target.value)}><option value="">—</option>{cropList(li).map(o=><option key={o.value} value={o.value}>{o.label}</option>)}</select></Field>
+          <Field label={t.governorate}><select className="fselect" value={gov} onChange={e=>setGov(e.target.value)}><option value="">—</option>{GOVS.map(g=><option key={g.en} value={li==='en'?g.en:g.ar}>{li==='en'?g.en:g.ar}</option>)}</select></Field>
+          <Field label={t.soil_type}><select className="fselect" value={si} onChange={e=>setSi(+e.target.value)}>{SOILS[li==='en'?'en':'ar'].map((s,i)=><option key={i} value={i}>{s}</option>)}</select></Field>
+          <Field label={t.area} icon="ruler-combined"><input className="input" type="number" min="0.1" step="0.1" value={area} onChange={e=>setArea(e.target.value)}/></Field>
+          <Field label={t.irr_method}><select className="fselect" value={ii} onChange={e=>setIi(+e.target.value)}>{IRR[li==='en'?'en':'ar'].map((s,i)=><option key={i} value={i}>{s}</option>)}</select></Field>
+        </div>
+        <button className="btn btn-primary" onClick={run} disabled={loading||!ck}>{loading?<><Spin/>{t.loading}</>:<><Ico n="calculator"/> {t.calc}</>}</button>
+      </div>
+      {res&&<div className="stagger">
+        <div className="grid-stats" style={{marginBottom:16}}>
+          {[
+            {l:li==='en'?'Total Yield':'الإنتاج',v:res.totalY.toLocaleString()+' kg',i:'wheat-awn',c:'text-gold'},
+            {l:t.revenue,v:'EGP '+res.rev.toLocaleString(),i:'money-bill-wave',c:'text-teal'},
+            {l:t.cost,v:'EGP '+res.cost.toLocaleString(),i:'coins',c:'text-warn'},
+            {l:t.profit,v:'EGP '+res.profit.toLocaleString(),i:'chart-line',c:res.profit>=0?'text-teal':'text-danger'},
+            {l:'ROI',v:res.roi+'%',i:'percent',c:res.roi>=0?'text-teal':'text-danger'},
+            {l:li==='en'?'Price/kg':'السعر/كجم',v:'EGP '+res.price,i:'tag',c:'text-info'},
+          ].map((s,i)=>(
+            <div key={i} className="stat-tile"><Ico n={s.i} s={s.c+' text-xl mb-1'}/><div className="stat-num" style={{fontSize:20}}>{s.v}</div><div className="stat-lbl">{s.l}</div></div>
+          ))}
+        </div>
+        <div className="card" style={{padding:20}}>
+          <div style={{fontWeight:700,marginBottom:14,fontFamily:"'DM Serif Display',serif",fontSize:17}}><Ico n="exclamation-circle" s="text-danger"/> {t.loss_sim}</div>
+          <div style={{overflowX:'auto'}}>
+            <table>
+              <thead><tr><th>{t.scenario}</th><th>{t.cause}</th><th>{t.net_result}</th><th></th></tr></thead>
+              <tbody>
+                {res.scen.map((s,i)=>(
+                  <tr key={i}>
+                    <td style={{fontWeight:600}}>{li==='en'?s.en:s.ar}</td>
+                    <td style={{color:'var(--tx-3)'}}>{li==='en'?s.cause.en:s.cause.ar}</td>
+                    <td style={{fontWeight:700,color:s.isLoss?'var(--danger)':'var(--accent2)'}}>EGP {s.net.toLocaleString()}</td>
+                    <td><span className={`badge ${s.isLoss?'badge-red':'badge-green'}`}>{s.isLoss?t.loss:t.profit_badge}</span></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>}
+    </div>
+  );
+};
+
+const IrrigationPage = ({t,user}) => {
+  const li=t.lang;
+  const [ck,setCk]=useState(''); const [si,setSi]=useState(2); const [area,setArea]=useState(user?.farmSize||'1'); const [ii,setIi]=useState(0);
+  const [sched,setSched]=useState(null); const [loading,setLoading]=useState(false);
+  const run=()=>{setLoading(true);setTimeout(()=>{setSched(IrrSim.schedule(ck,si,+area||1,ii));setLoading(false);},700);};
+  const tvol=sched?sched.filter(d=>d.should).reduce((a,d)=>a+d.vol,0).toFixed(1):0;
+  const idays=sched?sched.filter(d=>d.should).length:0;
+  const eff=Math.round((IRR_EFF[ii]||0.65)*100);
+  return(
+    <div className="page-enter">
+      <div className="sec-row"><div><div className="sec-h"><Ico n="tint" s="text-info"/>{t.irrigation}</div><p className="sec-sub">{li==='en'?'Optimize water usage with a weekly smart schedule':'حسِّن استخدام المياه وقلل الهدر حتى 40%'}</p></div></div>
+      <div className="card" style={{padding:20,marginBottom:20}}>
+        <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(150px,1fr))',gap:12,marginBottom:14}}>
+          <Field label={t.crop}><select className="fselect" value={ck} onChange={e=>setCk(e.target.value)}><option value="">—</option>{cropList(li).map(o=><option key={o.value} value={o.value}>{o.label}</option>)}</select></Field>
+          <Field label={t.soil_type}><select className="fselect" value={si} onChange={e=>setSi(+e.target.value)}>{SOILS[li==='en'?'en':'ar'].map((s,i)=><option key={i} value={i}>{s}</option>)}</select></Field>
+          <Field label={t.area} icon="ruler-combined"><input className="input" type="number" min="0.1" step="0.1" value={area} onChange={e=>setArea(e.target.value)}/></Field>
+          <Field label={t.irr_method}><select className="fselect" value={ii} onChange={e=>setIi(+e.target.value)}>{IRR[li==='en'?'en':'ar'].map((s,i)=><option key={i} value={i}>{s}</option>)}</select></Field>
+        </div>
+        <button className="btn btn-primary" onClick={run} disabled={loading||!ck}>{loading?<><Spin/>{t.loading}</>:<><Ico n="calendar-check"/> {li==='en'?'Generate Schedule':'احسب جدول الري'}</>}</button>
+      </div>
+      {sched&&<div className="stagger">
+        <div className="grid-stats" style={{marginBottom:16}}>
+          {[{l:t.irr_days,v:idays+' '+(li==='en'?'days':'أيام'),i:'calendar-day'},{l:t.total_water,v:tvol+' m³',i:'water'},{l:t.eff_sys,v:eff+'%',i:'chart-pie'}].map((s,i)=>(
+            <div key={i} className="stat-tile"><Ico n={s.i} s="text-teal text-xl mb-1"/><div className="stat-num" style={{fontSize:20}}>{s.v}</div><div className="stat-lbl">{s.l}</div></div>
+          ))}
+        </div>
+        <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(120px,1fr))',gap:10}}>
+          {sched.map((d,i)=>(
+            <div key={i} className="card" style={{padding:14,borderRight:`3px solid ${d.should?'var(--info)':'var(--elevated)'}`}}>
+              <div style={{fontSize:11,color:'var(--tx-3)',marginBottom:3}}>{d.date.toLocaleDateString(li==='en'?'en-GB':'ar-EG',{weekday:'short',day:'numeric'})}</div>
+              <div style={{fontSize:20,margin:'3px 0'}}>{d.icon}</div>
+              <div style={{fontWeight:700,fontSize:14,color:d.should?'var(--tx-1)':'var(--tx-3)'}}>{d.should?`${d.vol} m³`:t.no_irr}</div>
+              <div style={{fontSize:11,color:'var(--tx-3)',marginTop:2}}>{d.need} mm</div>
+              {d.rain>0&&<div style={{fontSize:11,color:'var(--info)',marginTop:2}}>🌧 {d.rain}mm</div>}
+              {d.should&&<span className="badge badge-navy" style={{marginTop:6,fontSize:10}}><Ico n="tint"/> {t.irr_req}</span>}
+            </div>
+          ))}
+        </div>
+      </div>}
+    </div>
+  );
+};
+
+const PricePage = ({t,user}) => {
+  const li=t.lang;
+  const [ck,setCk]=useState(''); const [gov,setGov]=useState(user?.gov||''); const [month,setMonth]=useState('');
+  const [res,setRes]=useState(null); const [mkts,setMkts]=useState(null); const [loading,setLoading]=useState(false);
+  const run=()=>{setLoading(true);setTimeout(()=>{const r=PriceSim.predict(ck,gov);const m=PriceSim.markets(ck);setRes(r);setMkts(m);setLoading(false);},800);};
+  return(
+    <div className="page-enter">
+      <div className="sec-row"><div><div className="sec-h"><Ico n="coins" s="text-gold"/>{t.price}</div><p className="sec-sub">{li==='en'?'Predict crop selling price at harvest + market comparison':'توقع سعر البيع عند الحصاد ومقارنة الأسواق'}</p></div></div>
+      <div className="card" style={{padding:20,marginBottom:20}}>
+        <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(160px,1fr))',gap:12,marginBottom:14}}>
+          <Field label={t.crop}><select className="fselect" value={ck} onChange={e=>setCk(e.target.value)}><option value="">—</option>{cropList(li).map(o=><option key={o.value} value={o.value}>{o.label}</option>)}</select></Field>
+          <Field label={t.governorate}><select className="fselect" value={gov} onChange={e=>setGov(e.target.value)}><option value="">—</option>{GOVS.map(g=><option key={g.en} value={li==='en'?g.en:g.ar}>{li==='en'?g.en:g.ar}</option>)}</select></Field>
+          <Field label={t.harvest_month}><select className="fselect" value={month} onChange={e=>setMonth(e.target.value)}><option value="">—</option>{MONTHS[li==='en'?'en':'ar'].map((m,i)=><option key={i} value={i+1}>{m}</option>)}</select></Field>
+        </div>
+        <button className="btn btn-primary" onClick={run} disabled={loading||!ck}>{loading?<><Spin/>{t.loading}</>:<><Ico n="search-dollar"/> {li==='en'?'Predict Price':'توقع السعر'}</>}</button>
+      </div>
+      {res&&<div className="stagger">
+        <div className="card" style={{padding:28,marginBottom:16,textAlign:'center'}}>
+          <div style={{fontSize:11,color:'var(--tx-3)',letterSpacing:1.5,textTransform:'uppercase',marginBottom:10}}>{t.price_pred}</div>
+          <div style={{fontFamily:"'DM Serif Display',serif",fontSize:56,fontWeight:700,color:'var(--accent2)',lineHeight:1}}>{res.pred}<span style={{fontSize:20,color:'var(--tx-3)',fontFamily:'inherit'}}> EGP</span></div>
+          <div style={{fontSize:14,color:'var(--tx-2)',marginTop:8}}>{t.price_range}: {res.min} — {res.max} EGP/kg</div>
+          <div style={{display:'flex',justifyContent:'center',gap:12,marginTop:14}}>
+            <span className="badge badge-teal">{t.trend}: {li==='en'?res.trend.en:res.trend.ar}</span>
+            <span className="badge badge-navy">{t.confidence}: {res.conf}</span>
+          </div>
+        </div>
+        {mkts&&<div className="card" style={{padding:20}}>
+          <div style={{fontWeight:700,marginBottom:14,fontFamily:"'DM Serif Display',serif",fontSize:17}}><Ico n="store" s="text-gold"/> {t.market_compare}</div>
+          {mkts.map((m,i)=>(
+            <div key={m.gov.en} style={{marginBottom:12}}>
+              <div style={{display:'flex',justifyContent:'space-between',fontSize:13,marginBottom:4}}>
+                <span style={{display:'flex',alignItems:'center',gap:6}}>{i===0&&<Ico n="trophy" s="text-gold"/>}{li==='en'?m.gov.en:m.gov.ar}</span>
+                <span style={{fontWeight:700,color:i===0?'#c8a84a':'var(--tx-1)'}}>{m.price} EGP/kg</span>
+              </div>
+              <div className="prog"><div className="prog-bar" style={{width:Math.round((m.price/mkts[0].price)*100)+'%',background:i===0?'linear-gradient(90deg,#8a6b20,#c8a84a)':undefined}}></div></div>
+            </div>
+          ))}
+        </div>}
+      </div>}
+    </div>
+  );
+};
+
+const SoilPage = ({t}) => {
+  const li=t.lang;
+  const [f,setF]=useState({ph:'',organic:'',nitrogen:'',phosphorus:'',potassium:'',salinity:''});
+  const [res,setRes]=useState(null); const [loading,setLoading]=useState(false);
+  const up=(k,v)=>setF(p=>({...p,[k]:v}));
+  const run=()=>{setLoading(true);setTimeout(()=>{
+    setRes(SoilSim.analyze({ph:f.ph?+f.ph:undefined,organic:f.organic?+f.organic:undefined,nitrogen:f.nitrogen?+f.nitrogen:undefined,
+      phosphorus:f.phosphorus?+f.phosphorus:undefined,potassium:f.potassium?+f.potassium:undefined,salinity:f.salinity?+f.salinity:undefined}));
+    setLoading(false);
+  },600);};
+  return(
+    <div className="page-enter">
+      <div className="sec-row"><div><div className="sec-h"><Ico n="seedling" s="text-teal"/>{t.soil}</div><p className="sec-sub">{li==='en'?'Analyze soil composition and get personalized fertilizer recommendations':'تحليل التربة وتوصيات التسميد المخصصة'}</p></div></div>
+      <div className="card" style={{padding:20,marginBottom:20}}>
+        <div className="grid-2" style={{marginBottom:14}}>
+          {[[t.ph,'ph'],[t.organic,'organic'],[t.nitrogen,'nitrogen'],[t.phosphorus,'phosphorus'],[t.potassium,'potassium'],[t.salinity,'salinity']].map(([l,k])=>(
+            <Field key={k} label={l}><input className="input" type="number" min="0" step="0.1" value={f[k]} onChange={e=>up(k,e.target.value)} placeholder={li==='en'?'e.g. '+( k==='ph'?'7.2':k==='organic'?'1.5':'25'):'مثال: '+(k==='ph'?'7.2':k==='organic'?'1.5':'25')}/></Field>
+          ))}
+        </div>
+        <button className="btn btn-primary" onClick={run} disabled={loading}>{loading?<><Spin/>{t.loading}</>:<><Ico n="microscope"/> {t.analyze_soil}</>}</button>
+      </div>
+      {res&&<div className="stagger">
+        <div className="card" style={{padding:22,marginBottom:14}}>
+          <div style={{display:'flex',alignItems:'center',gap:20,flexWrap:'wrap'}}>
+            <div style={{textAlign:'center'}}>
+              <div style={{fontFamily:"'DM Serif Display',serif",fontSize:52,color:res.score>=75?'var(--accent2)':res.score>=50?'var(--warn)':'var(--danger)',lineHeight:1}}>{res.score}</div>
+              <div style={{fontSize:11,color:'var(--tx-3)',letterSpacing:1,textTransform:'uppercase'}}>/ 100</div>
+            </div>
+            <div style={{flex:1}}>
+              <div style={{fontWeight:600,marginBottom:8}}>{t.soil_quality}: <span style={{color:res.score>=75?'var(--accent2)':res.score>=50?'var(--warn)':'var(--danger)'}}>{li==='en'?res.level.en:res.level.ar}</span></div>
+              <div className="prog" style={{height:8}}><div className="prog-bar" style={{width:res.score+'%',height:8,background:res.score>=75?undefined:res.score>=50?'linear-gradient(90deg,var(--warn),#f0b060)':'linear-gradient(90deg,var(--danger),#e07070)'}}></div></div>
+              {res.issues.map((iss,i)=><div key={i} className="alert alert-warn" style={{marginTop:8,marginBottom:0}}><Ico n="exclamation-triangle"/>{li==='en'?iss.en:iss.ar}</div>)}
+            </div>
+          </div>
+        </div>
+        {res.recs.length>0&&<div className="card" style={{padding:20}}>
+          <div style={{fontWeight:700,marginBottom:12,fontFamily:"'DM Serif Display',serif",fontSize:17}}><Ico n="flask" s="text-teal"/> {t.soil_fert_recs}</div>
+          {res.recs.map((r,i)=>(
+            <div key={i} style={{display:'flex',justifyContent:'space-between',alignItems:'center',padding:'10px 0',borderBottom:i<res.recs.length-1?'1px solid var(--border)':undefined}}>
+              <div><div style={{fontWeight:600,fontSize:14}}>{li==='en'?r.name.en:r.name.ar}</div><div style={{fontSize:12,color:'var(--tx-3)'}}>{r.qty}</div></div>
+              <span className={`badge ${r.pri==='high'?'badge-red':'badge-warn'}`}>{r.pri==='high'?t.priority_high:t.priority_med}</span>
+            </div>
+          ))}
+        </div>}
+      </div>}
+    </div>
+  );
+};
+
+const GwPage = ({t}) => {
+  const li=t.lang;
+  const [gov,setGov]=useState(''); const [si,setSi]=useState(1); const [elev,setElev]=useState('');
+  const [res,setRes]=useState(null); const [loading,setLoading]=useState(false);
+  const run=()=>{const g=GOVS.find(x=>(li==='en'?x.en:x.ar)===gov);if(!g)return;setLoading(true);setTimeout(()=>{setRes(GwSim.assess({lng:g.lng,soilIdx:si,elevation:elev?+elev:undefined}));setLoading(false);},900);};
+  const pc={'High':'var(--accent2)','Moderate':'var(--warn)','Low':'var(--danger)','Very Low':'var(--danger)','عالية':'var(--accent2)','متوسطة':'var(--warn)','منخفضة':'var(--danger)','منخفضة جداً':'var(--danger)'};
+  return(
+    <div className="page-enter">
+      <div className="sec-row"><div><div className="sec-h"><Ico n="water" s="text-info"/>{t.groundwater}</div><p className="sec-sub">{li==='en'?'Estimate groundwater probability before drilling':'قدّر احتمالية المياه الجوفية قبل الحفر'}</p></div></div>
+      <div className="alert alert-warn"><Ico n="exclamation-triangle"/>{t.gw_disclaimer}</div>
+      <div className="card" style={{padding:20,marginBottom:20}}>
+        <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(160px,1fr))',gap:12,marginBottom:14}}>
+          <Field label={t.governorate}><select className="fselect" value={gov} onChange={e=>setGov(e.target.value)}><option value="">—</option>{GOVS.map(g=><option key={g.en} value={li==='en'?g.en:g.ar}>{li==='en'?g.en:g.ar}</option>)}</select></Field>
+          <Field label={t.soil_type}><select className="fselect" value={si} onChange={e=>setSi(+e.target.value)}>{SOILS[li==='en'?'en':'ar'].map((s,i)=><option key={i} value={i}>{s}</option>)}</select></Field>
+          <Field label={`${t.elevation} (${t.optional})`} icon="mountain"><input className="input" type="number" min="0" step="5" value={elev} onChange={e=>setElev(e.target.value)} placeholder="—"/></Field>
+        </div>
+        <button className="btn btn-primary" onClick={run} disabled={loading||!gov}>{loading?<><Spin/>{t.loading}</>:<><Ico n="map-pin"/> {t.evaluate}</>}</button>
+      </div>
+      {res&&<div className="stagger">
+        <div className="card" style={{padding:24,marginBottom:14}}>
+          <div style={{display:'flex',gap:20,flexWrap:'wrap',alignItems:'center'}}>
+            <div style={{textAlign:'center',minWidth:120}}>
+              <div style={{fontFamily:"'DM Serif Display',serif",fontSize:52,lineHeight:1,color:pc[li==='en'?res.prob.en:res.prob.ar]||'var(--accent2)'}}>{res.score}</div>
+              <div style={{fontSize:11,color:'var(--tx-3)',textTransform:'uppercase',letterSpacing:1}}>/ 100</div>
+            </div>
+            <div style={{flex:1,minWidth:180}}>
+              <div style={{fontWeight:700,fontSize:17,marginBottom:6,fontFamily:"'DM Serif Display',serif"}}>{t.gw_prob}: <span style={{color:pc[li==='en'?res.prob.en:res.prob.ar]}}>{li==='en'?res.prob.en:res.prob.ar}</span></div>
+              <div className="prog" style={{height:10,marginBottom:10}}><div className="prog-bar" style={{width:res.score+'%',height:10,background:res.score>=70?undefined:res.score>=45?'linear-gradient(90deg,var(--warn),#f0b060)':'linear-gradient(90deg,var(--danger),#e07070)'}}></div></div>
+              <p style={{fontSize:13,color:'var(--tx-2)'}}>{li==='en'?res.rec.en:res.rec.ar}</p>
+            </div>
+          </div>
+        </div>
+        <div className="grid-2">
+          <div className="card" style={{padding:16}}>
+            <div style={{fontWeight:600,marginBottom:10}}><Ico n="ruler-vertical" s="text-info"/> {t.gw_depth}</div>
+            <div style={{fontFamily:"'DM Serif Display',serif",fontSize:26,color:'var(--info)'}}>{res.dMin} – {res.dMax} m</div>
+          </div>
+          <div className="card" style={{padding:16}}>
+            <div style={{fontWeight:600,marginBottom:10}}><Ico n="money-bill-wave" s="text-gold"/> {t.gw_cost}</div>
+            <div style={{fontFamily:"'DM Serif Display',serif",fontSize:26,color:'#c8a84a'}}>EGP {(res.costMin/1000).toFixed(0)}K–{(res.costMax/1000).toFixed(0)}K</div>
+          </div>
+        </div>
+      </div>}
+    </div>
+  );
+};
+
+const ScenariosPage = ({t,user,onOpenCreate}) => {
+  const li=t.lang;
+  const [scens,setScens]=useState([]); const [sel,setSel]=useState(null);
+  useEffect(()=>{if(user)setScens(ScenDB.all(user.id));},[user]);
+  const del=id=>{ScenDB.del(id);setScens(ScenDB.all(user.id));setSel(null);};
+  const rc={[t.risk_low]:'badge-green',[t.risk_med]:'badge-warn',[t.risk_high]:'badge-red','Low':'badge-green','Medium':'badge-warn','High':'badge-red'};
+  return(
+    <div className="page-enter">
+      <div className="sec-row">
+        <div><div className="sec-h"><Ico n="folder-open" s="text-teal"/>{t.scenarios}</div><p className="sec-sub">{li==='en'?'All your agricultural planning scenarios':'جميع سيناريوهاتك الزراعية في مكان واحد'}</p></div>
+        <button className="btn btn-primary" onClick={onOpenCreate}><Ico n="plus"/> {t.new_scenario}</button>
+      </div>
+      {scens.length===0?<div className="empty card"><div className="empty-ico">🌱</div><h3>{t.no_scenarios}</h3><p>{t.no_scen_sub}</p><button className="btn btn-primary" style={{marginTop:16}} onClick={onOpenCreate}><Ico n="plus"/> {t.new_scenario}</button></div>:(
+        <div className="grid-auto stagger">
+          {scens.map(s=>(
+            <div key={s.id} className="card card-glow" style={{padding:18,cursor:'pointer'}} onClick={()=>setSel(s)}>
+              <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',marginBottom:10}}>
+                <div>
+                  <div style={{fontWeight:700,fontSize:15}}>{s.name}</div>
+                  <div style={{fontSize:12,color:'var(--tx-3)',marginTop:2}}>{CROPS[s.cropKey]?.emoji} {li==='en'?CROPS[s.cropKey]?.en:CROPS[s.cropKey]?.ar} · {s.area} {li==='en'?'fed':'فدان'}</div>
+                </div>
+                <span className={`badge ${rc[s.riskLevel]||'badge-green'}`}>{s.riskLevel}</span>
+              </div>
+              <div className="divider"/>
+              <div className="mrow" style={{fontSize:13}}><span style={{color:'var(--tx-3)'}}>{t.cost}</span><span style={{color:'var(--warn)'}}>EGP {(s.cost||0).toLocaleString()}</span></div>
+              <div className="mrow" style={{fontSize:13}}><span style={{color:'var(--tx-3)'}}>{t.profit}</span><span style={{fontWeight:700,color:s.profit>0?'var(--accent2)':'var(--danger)'}}>EGP {(s.profit||0).toLocaleString()}</span></div>
+              <div style={{fontSize:11,color:'var(--tx-3)',marginTop:8}}>{new Date(s.createdAt).toLocaleDateString(li==='en'?'en-GB':'ar-EG')}</div>
+            </div>
+          ))}
+        </div>
+      )}
+      {sel&&<div className="modal-bg" onClick={()=>setSel(null)}>
+        <div className="modal modal-wide" onClick={e=>e.stopPropagation()}>
+          <div className="modal-title"><span className="modal-h">{sel.name}</span><button className="icon-btn" onClick={()=>setSel(null)}><Ico n="times"/></button></div>
+          <div className="grid-2" style={{marginBottom:16}}>
+            {[[t.crop,CROPS[sel.cropKey]?.emoji+' '+(li==='en'?CROPS[sel.cropKey]?.en:CROPS[sel.cropKey]?.ar)],[t.area,sel.area+(li==='en'?' fed':' فدان')],[t.governorate,sel.gov||'—'],[t.soil_type,SOILS[li==='en'?'en':'ar'][sel.soilIdx]||'—'],[t.irr_method,IRR[li==='en'?'en':'ar'][sel.irrIdx]||'—'],[li==='en'?'Status':'الحالة',li==='en'?'Active ✓':'نشط ✓']].map(([l,v])=>(
+              <div key={l} className="mrow"><span className="mlbl">{l}</span><span className="mval">{v}</span></div>
+            ))}
+          </div>
+          <div className="grid-3" style={{marginBottom:16}}>
+            {[[t.cost,'EGP '+(sel.cost||0).toLocaleString()],[t.profit,'EGP '+(sel.profit||0).toLocaleString()],[li==='en'?'Risk':'المخاطرة',sel.riskLevel]].map(([l,v],i)=>(
+              <div key={l} className="stat-tile"><div className="stat-num" style={{fontSize:18,color:i===1&&sel.profit<0?'var(--danger)':undefined}}>{v}</div><div className="stat-lbl">{l}</div></div>
+            ))}
+          </div>
+          {sel.notes&&<p style={{fontSize:13,color:'var(--tx-2)',padding:12,background:'var(--elevated)',borderRadius:8,marginBottom:14}}>{sel.notes}</p>}
+          <div style={{display:'flex',justifyContent:'space-between'}}>
+            <button className="btn btn-danger" onClick={()=>del(sel.id)}><Ico n="trash"/> {t.delete}</button>
+            <button className="btn btn-outline" onClick={()=>setSel(null)}><Ico n="times"/> {t.close}</button>
+          </div>
+        </div>
+      </div>}
+    </div>
+  );
+};
+
+const DashboardPage = ({t,user,scenarios,onNavigate}) => {
+  const li=t.lang;
+  const [wx,setWx]=useState(null);
+  useEffect(()=>setTimeout(()=>setWx(Wx.cur(user?.gov||'Cairo')),300),[]);
+  const tp=scenarios.reduce((a,s)=>a+(s.profit||0),0);
+  const tc=scenarios.reduce((a,s)=>a+(s.cost||0),0);
+  const hr=scenarios.filter(s=>[t.risk_high,'High'].includes(s.riskLevel)).length;
+  const FEAT=[
+    {p:'crop',i:'leaf',l:t.crop_rec,d:li==='en'?'Best crop for your location':'أفضل محصول لموقعك الآن',c:'rgba(46,158,140,0.15)',ci:'text-teal'},
+    {p:'risk',i:'exclamation-triangle',l:t.risk,d:li==='en'?'Season risk assessment':'تقييم مخاطر الموسم',c:'rgba(212,148,58,0.12)',ci:'text-warn'},
+    {p:'alerts',i:'bell',l:t.alerts,d:li==='en'?'Proactive weather alerts':'تنبيهات جوية آنية',c:'rgba(196,85,85,0.1)',ci:'text-danger'},
+    {p:'decision',i:'brain',l:t.decision,d:li==='en'?'Unified recommendation':'توصية موحدة شاملة',c:'rgba(46,158,140,0.1)',ci:'text-teal'},
+    {p:'yield',i:'chart-line',l:t.yield,d:li==='en'?'Profit & loss scenarios':'حساب الربح وسيناريوهات الخسارة',c:'rgba(74,143,212,0.1)',ci:'text-info'},
+    {p:'irrigation',i:'tint',l:t.irrigation,d:li==='en'?'Save up to 40% water':'جدول ري أسبوعي ذكي',c:'rgba(74,143,212,0.12)',ci:'text-info'},
+    {p:'price',i:'coins',l:t.price,d:li==='en'?'Harvest price prediction':'توقع سعر البيع للحصاد',c:'rgba(180,130,30,0.1)',ci:'text-gold'},
+    {p:'soil',i:'seedling',l:t.soil,d:li==='en'?'Soil analysis & fertilizer tips':'تحليل التربة وتوصيات الأسمدة',c:'rgba(46,158,140,0.08)',ci:'text-teal'},
+    {p:'groundwater',i:'water',l:t.groundwater,d:li==='en'?'Groundwater probability mapping':'استكشاف مواقع الآبار',c:'rgba(74,143,212,0.08)',ci:'text-info'},
+  ];
+  return(
+    <div className="page-enter">
+      <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:24,flexWrap:'wrap',gap:12}}>
+        <div>
+          <h1 style={{fontFamily:"'DM Serif Display',serif",fontSize:26}}>{t.welcome}, {user?.name?.split(' ')[0]||user?.phone} 👋</h1>
+          <p style={{fontSize:13,color:'var(--tx-3)',marginTop:3}}>{new Date().toLocaleDateString(li==='en'?'en-US':'ar-EG',{weekday:'long',year:'numeric',month:'long',day:'numeric'})}</p>
+        </div>
+        {wx&&<div style={{display:'flex',alignItems:'center',gap:10,background:'var(--card)',border:'1px solid var(--border)',borderRadius:12,padding:'10px 16px'}}>
+          <span style={{fontSize:24}}>{wx.cond}</span>
+          <div><div style={{fontWeight:700,fontSize:18}}>{wx.temp}°C</div><div style={{fontSize:11,color:'var(--tx-3)'}}>{user?.gov||'Cairo'}</div></div>
+        </div>}
+      </div>
+      <div className="stagger grid-stats" style={{marginBottom:24}}>
+        {[[t.total_scenarios,scenarios.length,'folder-open','text-teal'],[t.total_invest,(tc/1000).toFixed(0)+'K EGP','coins','text-gold'],[t.exp_profit,(tp/1000).toFixed(0)+'K EGP','chart-line',tp>=0?'text-teal':'text-danger'],[t.high_risk,hr,'exclamation-triangle','text-warn']].map(([l,v,i,c],idx)=>(
+          <div key={idx} className="stat-tile"><Ico n={i} s={c+' text-2xl mb-1'}/><div className="stat-num">{v}</div><div className="stat-lbl">{l}</div></div>
+        ))}
+      </div>
+      <div style={{marginBottom:22}}>
+        <div style={{fontFamily:"'DM Serif Display',serif",fontSize:18,marginBottom:14}}>{t.features}</div>
+        <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(190px,1fr))',gap:12}} className="stagger">
+          {FEAT.map(f=>(
+            <div key={f.p} className="feat-card" onClick={()=>onNavigate(f.p)}>
+              <div className="feat-icon" style={{background:f.c}}><Ico n={f.i} s={f.ci}/></div>
+              <div style={{fontWeight:600,fontSize:14,marginBottom:4}}>{f.l}</div>
+              <div style={{fontSize:12,color:'var(--tx-3)',lineHeight:1.5}}>{f.d}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+      {scenarios.length>0&&<div className="card" style={{padding:20}}>
+        <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:14}}>
+          <div style={{fontFamily:"'DM Serif Display',serif",fontSize:17}}>{t.recent_scen}</div>
+          <button className="btn btn-teal" style={{padding:'5px 12px',fontSize:12}} onClick={()=>onNavigate('scenarios')}>{t.view_all}</button>
+        </div>
+        <table>
+          <thead><tr><th>{t.scen_name}</th><th>{t.crop}</th><th>{t.area}</th><th>{t.profit}</th><th>{t.risk}</th></tr></thead>
+          <tbody>
+            {scenarios.slice(0,6).map(s=>(
+              <tr key={s.id}>
+                <td style={{fontWeight:600}}>{s.name}</td>
+                <td>{CROPS[s.cropKey]?.emoji} {li==='en'?CROPS[s.cropKey]?.en:CROPS[s.cropKey]?.ar}</td>
+                <td>{s.area}</td>
+                <td style={{fontWeight:700,color:s.profit>0?'var(--accent2)':'var(--danger)'}}>EGP {(s.profit||0).toLocaleString()}</td>
+                <td><span className={`badge ${{[t.risk_low]:'badge-green',[t.risk_med]:'badge-warn',[t.risk_high]:'badge-red','Low':'badge-green','Medium':'badge-warn','High':'badge-red'}[s.riskLevel]||'badge-green'}`}>{s.riskLevel}</span></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>}
+    </div>
+  );
+};
+
+/* ══════════════════════════════════════════════
+   LANDING PAGE
+══════════════════════════════════════════════ */
+const Landing = ({t,onAuth}) => {
+  const li=t.lang;
+  const CARDS=[
+    {i:'leaf',c:'rgba(46,158,140,0.15)',ci:'text-teal',l:t.crop_rec,d:li==='en'?'Location-aware AI crop selection':'اقتراح محاصيل مبني على الموقع والمناخ'},
+    {i:'exclamation-triangle',c:'rgba(212,148,58,0.12)',ci:'text-warn',l:t.risk,d:li==='en'?'7-day weather risk modeling':'نمذجة مخاطر 7 أيام'},
+    {i:'bell',c:'rgba(196,85,85,0.1)',ci:'text-danger',l:t.alerts,d:li==='en'?'Instant frost, heat, wind alerts':'تنبيهات صقيع وحر ورياح فورية'},
+    {i:'tint',c:'rgba(74,143,212,0.12)',ci:'text-info',l:t.irrigation,d:li==='en'?'Weekly smart irrigation schedule':'جدول ري أسبوعي ذكي'},
+    {i:'coins',c:'rgba(180,130,30,0.1)',ci:'text-gold',l:t.price,d:li==='en'?'Harvest price prediction + market map':'توقع سعر الحصاد + مقارنة الأسواق'},
+    {i:'water',c:'rgba(74,143,212,0.08)',ci:'text-info',l:t.groundwater,d:li==='en'?'Groundwater probability & drill cost':'احتمالية المياه الجوفية وتكلفة الحفر'},
+    {i:'chart-line',c:'rgba(46,158,140,0.1)',ci:'text-teal',l:t.yield,d:li==='en'?'Yield & loss scenario simulation':'محاكاة الإنتاجية وسيناريوهات الخسارة'},
+    {i:'seedling',c:'rgba(46,158,140,0.08)',ci:'text-teal',l:t.soil,d:li==='en'?'Soil health & fertilizer guidance':'صحة التربة وتوصيات التسميد'},
+    {i:'brain',c:'rgba(46,158,140,0.12)',ci:'text-teal',l:t.decision,d:li==='en'?'Unified single decision recommendation':'توصية موحدة شاملة'},
+  ];
+  return(
+    <div className="hero-section">
+      <div className="hero-eyebrow">
+        <span className="pulse-dot"/><span style={{fontSize:12,color:'var(--tx-2)',letterSpacing:1,textTransform:'uppercase',fontWeight:600}}>{li==='en'?'Smart Agriculture Platform':'منصة الزراعة الذكية'}</span>
+      </div>
+      <div style={{marginBottom:20}}><VireonLogo size={72} className="float"/></div>
+      <h1 className="hero-title display" style={{whiteSpace:'pre-line'}}>{t.hero_title}</h1>
+      <p className="hero-sub">{t.hero_sub}</p>
+      <div className="hero-cta">
+        <button className="btn btn-primary" style={{fontSize:15,padding:'13px 30px'}} onClick={onAuth}><Ico n="seedling"/> {t.start_now}</button>
+        <a href="#features" className="btn btn-outline" style={{fontSize:15,padding:'13px 30px',textDecoration:'none',color:'inherit'}}><Ico n="info-circle"/> {t.learn_more}</a>
+      </div>
+      <div id="features" style={{width:'100%',maxWidth:900}}>
+        <div style={{fontFamily:"'DM Serif Display',serif",fontSize:24,marginBottom:20,color:'var(--tx-1)'}}>{t.features}</div>
+        <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(220px,1fr))',gap:12}} className="stagger">
+          {CARDS.map((c,i)=>(
+            <div key={i} className="card" style={{padding:18,textAlign:li==='en'?'left':'right'}}>
+              <div className="feat-icon" style={{background:c.c,marginRight:li==='en'?0:'auto',marginLeft:li==='en'?'auto':0}}><Ico n={c.i} s={c.ci}/></div>
+              <div style={{fontWeight:700,fontSize:14,marginBottom:4}}>{c.l}</div>
+              <div style={{fontSize:12,color:'var(--tx-3)',lineHeight:1.5}}>{c.d}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+/* ══════════════════════════════════════════════
+   MAIN APP
+══════════════════════════════════════════════ */
+function App() {
+  const [lang,setLang]=useState(()=>DB.get('vir_lang','ar'));
+  const t=T[lang]||T.ar;
+  const [user,setUser]=useState(()=>Auth.current());
+  const [page,setPage]=useState(user?'dashboard':'home');
+  const [showAuth,setShowAuth]=useState(false);
+  const [showCreate,setShowCreate]=useState(false);
+  const [showDrawer,setShowDrawer]=useState(false);
+  const [scens,setScens]=useState(()=>user?ScenDB.all(user.id):[]);
+  const [scrolled,setScrolled]=useState(false);
+  const [toast,setToast]=useState(null);
+
+  useEffect(()=>{ document.documentElement.dir=t.dir; document.documentElement.lang=t.lang; },[t]);
+  useEffect(()=>{ const h=()=>setScrolled(window.scrollY>10); window.addEventListener('scroll',h); return()=>window.removeEventListener('scroll',h); },[]);
+
+  const showToast=(m,tp='ok')=>{ setToast({m,tp}); setTimeout(()=>setToast(null),3000); };
+  const switchLang=()=>{ const nl=lang==='ar'?'en':'ar'; setLang(nl); DB.set('vir_lang',nl); };
+  const login=u=>{ setUser(u); setScens(ScenDB.all(u.id)); setPage('dashboard'); setShowAuth(false); showToast(t.welcome+' '+u.name?.split(' ')[0]); };
+  const logout=()=>{ Auth.logout(); setUser(null); setScens([]); setPage('home'); };
+  const nav=p=>setPage(p);
+  const reload=()=>{ if(user)setScens(ScenDB.all(user.id)); };
+
+  const NAV=[
+    {p:'dashboard',i:'th-large',l:t.dashboard},
+    {p:'crop',i:'leaf',l:t.crop_rec},{p:'risk',i:'exclamation-triangle',l:t.risk},
+    {p:'alerts',i:'bell',l:t.alerts},{p:'decision',i:'brain',l:t.decision},
+    {p:'yield',i:'chart-line',l:t.yield},{p:'irrigation',i:'tint',l:t.irrigation},
+    {p:'price',i:'coins',l:t.price},{p:'soil',i:'seedling',l:t.soil},
+    {p:'groundwater',i:'water',l:t.groundwater},{p:'scenarios',i:'folder-open',l:t.scenarios},
+  ];
+
+  return(
+    <div className="app-shell">
+      {/* TOPBAR */}
+      <header className={`topbar ${scrolled?'elevated':''}`}>
+        <div className="v-logo" onClick={()=>nav(user?'dashboard':'home')}>
+          <VireonLogo size={36}/>
+          <span className="v-logo-wordmark">{t.brand}</span>
+          <span className="v-logo-tag hide-sm">{t.tagline}</span>
+        </div>
+
+        {/* Desktop nav (first 5) */}
+        {user&&<nav style={{display:'flex',gap:1,margin:lang==='ar'?'0 12px 0 0':'0 0 0 12px',overflow:'auto',flex:1,scrollbarWidth:'none'}} className="hide-sm">
+          {NAV.map(n=>(
+            <button key={n.p} className={`nav-btn ${page===n.p?'active':''}`} style={{flexShrink:0,fontSize:11,padding:'7px 8px'}} onClick={()=>nav(n.p)}>
+              <span className="nav-icon"><Ico n={n.i}/></span>{n.l}
+            </button>
+          ))}
+        </nav>}
+
+        <div style={{marginRight:lang==='ar'?'auto':0,marginLeft:lang==='en'?'auto':0,display:'flex',gap:10,alignItems:'center'}}>
+          {/* Language toggle */}
+          <div className="lang-pill" onClick={switchLang}>
+            <span className={`lang-opt ${lang==='ar'?'active':''}`}>عر</span>
+            <span className={`lang-opt ${lang==='en'?'active':''}`}>EN</span>
+          </div>
+
+          {user?(
+            <UserDrop user={user} t={t} onLogout={logout} onNavigate={nav}/>
+          ):(
+            <button className="btn btn-primary" style={{padding:'7px 18px',fontSize:13}} onClick={()=>setShowAuth(true)}>
+              <Ico n="sign-in-alt"/> {t.login}
+            </button>
+          )}
+        </div>
+      </header>
+
+      <div className="body-wrap">
+        {/* SIDEBAR */}
+        {user&&<aside className="sidebar hide-sm">
+          <div className="nav-section">
+            <div className="nav-label">{lang==='en'?'Main':'القائمة'}</div>
+            {NAV.map(n=>(
+              <button key={n.p} className={`nav-btn ${page===n.p?'active':''}`} onClick={()=>nav(n.p)}>
+                <span className="nav-icon"><Ico n={n.i}/></span>{n.l}
+              </button>
+            ))}
+          </div>
+          <div className="divider"/>
+          <button className="btn btn-primary" style={{width:'100%',fontSize:12,padding:'9px'}} onClick={()=>setShowCreate(true)}>
+            <Ico n="plus"/> {t.new_scenario}
+          </button>
+        </aside>}
+
+        {/* MAIN CONTENT */}
+        <main className="main-area">
+          {!user&&page==='home'&&<Landing t={t} onAuth={()=>setShowAuth(true)}/>}
+          {user&&page==='dashboard'   &&<DashboardPage t={t} user={user} scenarios={scens} onNavigate={nav}/>}
+          {user&&page==='crop'        &&<CropPage t={t} user={user}/>}
+          {user&&page==='risk'        &&<RiskPage t={t}/>}
+          {user&&page==='alerts'      &&<AlertsPage t={t} user={user}/>}
+          {user&&page==='decision'    &&<DecisionPage t={t} user={user}/>}
+          {user&&page==='yield'       &&<YieldPage t={t} user={user}/>}
+          {user&&page==='irrigation'  &&<IrrigationPage t={t} user={user}/>}
+          {user&&page==='price'       &&<PricePage t={t} user={user}/>}
+          {user&&page==='soil'        &&<SoilPage t={t}/>}
+          {user&&page==='groundwater' &&<GwPage t={t}/>}
+          {user&&page==='scenarios'   &&<ScenariosPage t={t} user={user} onOpenCreate={()=>setShowCreate(true)}/>}
+        </main>
+      </div>
+
+      {/* FOOTER */}
+      <footer style={{padding:'18px 28px',borderTop:'1px solid var(--border)',display:'flex',justifyContent:'space-between',alignItems:'center',flexWrap:'wrap',gap:8,background:'var(--surface)'}}>
+        <div style={{display:'flex',alignItems:'center',gap:8}}><VireonLogo size={20}/><span style={{fontFamily:"'DM Serif Display',serif",fontSize:14}}>{t.brand}</span><span style={{fontSize:11,color:'var(--tx-3)'}}>{t.footer_copy.split('—')[0]}</span></div>
+        <span style={{fontSize:11,color:'var(--tx-3)'}}>{t.footer_sub}</span>
+      </footer>
+
+      {showAuth&&<AuthModal t={t} onClose={()=>setShowAuth(false)} onSuccess={login}/>}
+      {showCreate&&user&&<CreateModal t={t} user={user} onClose={()=>setShowCreate(false)} onSave={s=>{reload();showToast(lang==='en'?'Scenario saved!':'تم حفظ السيناريو بنجاح');}}/>}
+
+      {/* MOBILE BOTTOM NAV */}
+      {user&&<nav className="mob-nav">
+        {[
+          {p:'dashboard',i:'th-large',l:t.dashboard},
+          {p:'crop',i:'leaf',l:t.crop_rec},
+          {p:'risk',i:'exclamation-triangle',l:t.risk},
+          {p:'alerts',i:'bell',l:t.alerts},
+        ].map(n=>(
+          <button key={n.p} className={`mob-btn ${page===n.p?'active':''}`} onClick={()=>nav(n.p)}>
+            <i className={`fas fa-${n.i}`}/>
+            <span>{n.l}</span>
+          </button>
+        ))}
+        <button className={`mob-btn ${['decision','yield','irrigation','price','soil','groundwater','scenarios'].includes(page)?'active':''}`} onClick={()=>setShowDrawer(true)}>
+          <i className="fas fa-ellipsis-h"/>
+          <span>{lang==='en'?'More':'المزيد'}</span>
+        </button>
+      </nav>}
+
+      {/* DRAWER */}
+      {showDrawer&&user&&<>
+        <div className="drawer-bg" onClick={()=>setShowDrawer(false)}/>
+        <div className="drawer">
+          <div className="drawer-handle"/>
+          <div className="drawer-grid">
+            {[
+              {p:'decision',i:'brain',l:t.decision},
+              {p:'yield',i:'chart-line',l:t.yield},
+              {p:'irrigation',i:'tint',l:t.irrigation},
+              {p:'price',i:'coins',l:t.price},
+              {p:'soil',i:'seedling',l:t.soil},
+              {p:'groundwater',i:'water',l:t.groundwater},
+              {p:'scenarios',i:'folder-open',l:t.scenarios},
+            ].map(n=>(
+              <div key={n.p} className={`drawer-item ${page===n.p?'active':''}`} onClick={()=>{nav(n.p);setShowDrawer(false);}}>
+                <i className={`fas fa-${n.i}`}/>
+                <span>{n.l}</span>
+              </div>
+            ))}
+          </div>
+          <button className="btn btn-primary" style={{width:'100%',padding:'11px'}} onClick={()=>{setShowCreate(true);setShowDrawer(false);}}>
+            <i className="fas fa-plus"/> {t.new_scenario}
+          </button>
+        </div>
+      </>}
+
+      {toast&&<div className="toast" style={{background:'var(--card)',borderColor:toast.tp==='bad'?'rgba(196,85,85,0.3)':'rgba(46,158,140,0.3)'}}>
+        <Ico n={toast.tp==='ok'?'check-circle':'exclamation-circle'} s={toast.tp==='ok'?'text-teal':'text-danger'}/>
+        {toast.m}
+      </div>}
+    </div>
+  );
+}
+
+ReactDOM.render(<App/>, document.getElementById('root'));
+</script>
+</body>
+</html>
